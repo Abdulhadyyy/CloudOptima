@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudOptima — FinOps Allocation Console</title>
+  <style>
+    :root {
+      --bg-canvas: #f8f8f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f4f6;
+      --bg-hover: #fafafa;
+      --border: #e2e4e8;
+      --border-strong: #c8cdd4;
+      --ink: #222222;
+      --ink-secondary: #525860;
+      --ink-muted: #737373;
+      --accent: #ff6633;
+      --accent-hover: #e55422;
+      --accent-soft: #fff3ee;
+      --accent-border: #ffd0bf;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-ink: #166534;
+      --warn-dot: #d97706;
+      --warn-bg: #fefce8;
+      --warn-border: #fde68a;
+      --warn-ink: #854d0e;
+      --err-dot: #dc2626;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-ink: #991b1b;
+      --radius: 4px;
+      --radius-md: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .crumb-sep {
+      color: var(--border-strong);
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .crumb-page {
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+
+    button.status-chip {
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    button.status-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--warn-dot);
+    }
+
+    .dot-ok { background: var(--ok); }
+    .dot-err { background: var(--err-dot); }
+    .dot-warn { background: var(--warn-dot); }
+    .dot-muted { background: #9ca3af; }
+
+    /* Shell Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 304px minmax(0, 1fr);
+      min-height: calc(100vh - 52px);
+    }
+
+    /* Left Control Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-section + .sidebar-section {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .sidebar-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* File Dropzone */
+    .dropzone {
+      position: relative;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone input[type="file"]:disabled {
+      cursor: not-allowed;
+    }
+
+    .dropzone-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+    }
+
+    .file-meta-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .file-clear-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .file-clear-btn:hover {
+      color: var(--err-dot);
+    }
+
+    /* Budget Input */
+    .input-prefix-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      overflow: hidden;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .input-prefix-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 102, 51, 0.18);
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .input-prefix-wrap input[type="number"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-canvas);
+      border-color: #9ca3af;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-secondary .spinner {
+      border-color: rgba(34, 34, 34, 0.2);
+      border-top-color: var(--ink);
+    }
+
+    .btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Schema Cheat List */
+    .schema-list {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      list-style: none;
+    }
+
+    .schema-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .schema-note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Main Workspace */
+    .main {
+      padding: 18px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .main > *, .panel {
+      scroll-margin-top: 68px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .page-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .page-meta.is-stale {
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    /* Alert Strip */
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      border-left-width: 3px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      border-left-color: var(--err-dot);
+      color: var(--err-ink);
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      border-left-color: var(--accent);
+      color: #7c2d12;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left-color: var(--warn-dot);
+      color: var(--warn-ink);
+    }
+
+    .alert-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      border-left-color: var(--ok);
+      color: var(--ok-ink);
+    }
+
+    /* Unified Divided KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.is-muted { color: var(--ink-muted); }
+    .kpi-value.is-ok { color: var(--ok); }
+    .kpi-value.is-err { color: var(--err-dot); }
+    .kpi-value.is-warn { color: var(--warn-ink); }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub.is-err { color: var(--err-ink); }
+    .kpi-sub.is-ok { color: var(--ok-ink); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .status-pill.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status-pill.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .status-pill.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    /* Flat Panels */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .panel-title-group {
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .count-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+
+    .count-tag.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .count-tag.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .count-tag.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    /* Data Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #eef0f3;
+      color: var(--ink);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tbody td.svc-name {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    tbody td.wrap-cell {
+      white-space: normal;
+      min-width: 160px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.is-winner {
+      background: var(--accent-soft);
+    }
+
+    tbody tr.is-winner:hover {
+      background: #ffe8de;
+    }
+
+    .instance-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .instance-primary {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .instance-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      line-height: 1.5;
+    }
+
+    .tag-critical,
+    .tag-dedicated {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #c2410c;
+    }
+
+    .tag-best {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag-spot {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .tag-shared {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .tag-replica {
+      background: #f5f5f5;
+      border-color: #d4d4d8;
+      color: var(--ink-secondary);
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .empty-state.is-infeasible {
+      background: var(--err-bg);
+      border-top: 1px solid var(--err-border);
+      color: var(--err-ink);
+      text-align: left;
+      padding: 16px 18px;
+      border-left: 3px solid var(--err-dot);
+    }
+
+    .empty-state.is-infeasible strong {
+      color: var(--err-ink);
+    }
+
+    .empty-state code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 4px;
+      color: var(--ink);
+    }
+
+    /* Segmented Filter Tabs */
+    .seg-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .seg-tab {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-tab:last-child {
+      border-right: none;
+    }
+
+    .seg-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .seg-tab.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Prolog & Warnings Feed */
+    .feed-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 6px 10px;
+      align-items: start;
+      padding: 8px 16px;
+      border-bottom: 1px solid #eef0f3;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-item.is-warning {
+      background: var(--warn-bg);
+      border-bottom-color: #f3e5ab;
+      border-left: 3px solid var(--warn-dot);
+      padding-left: 13px;
+    }
+
+    .feed-item.is-log {
+      background: var(--bg-surface);
+    }
+
+    .feed-kind {
+      display: inline-block;
+      min-width: 62px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      margin-top: 1px;
+    }
+
+    .feed-item.is-warning .feed-kind {
+      background: #fef3c7;
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .feed-body {
+      color: var(--ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .feed-item.is-warning .feed-body {
+      color: var(--warn-ink);
+    }
+
+    .feed-svc {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 5px;
+      margin-right: 6px;
+    }
+
+    .feed-item.is-warning .feed-svc {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    /* Offline-Safe Flat Benchmark Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .chart-card {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chart-card:last-child {
+      border-right: none;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chart-unit {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .chart-row-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .chart-row-label {
+      color: var(--ink-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-row-label.is-best {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .chart-row-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .chart-row-val.is-null {
+      color: var(--ink-muted);
+    }
+
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 1px;
+      background: #64748b;
+      min-width: 0;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.is-best {
+      background: var(--accent);
+    }
+
+    .bar-fill.is-other-feasible {
+      background: #475569;
+    }
+
+    .bar-fill.is-null {
+      background: transparent;
+    }
+
+    .budget-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 0;
+      border-left: 1.5px dashed var(--err-dot);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chart-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      padding-top: 4px;
+      border-top: 1px solid #eef0f3;
+    }
+
+    .chart-empty {
+      padding: 18px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .chart-empty strong {
+      display: block;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .panel-note {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-note .marker-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .marker-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 0;
+      border-top: 1.5px dashed var(--err-dot);
+    }
+
+    .muted-cell {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .chart-card:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .crumb-sep, .crumb-page {
+        display: none;
+      }
+
+      .status-chip {
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+
+      .main {
+        padding: 14px 12px 28px;
+      }
+
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+
+      .feed-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .feed-kind {
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Slim Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="4" rx="1" fill="#ff6633" />
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#222222" />
+        <rect x="2" y="16" width="9" height="4" rx="1" fill="#222222" />
+        <rect x="13" y="16" width="9" height="4" rx="1" fill="#ff6633" />
+      </svg>
+      <span class="brand-name">CloudOptima</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-page">FinOps Allocation Console</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="status-chip" id="catalogModeBadge">Catalog: Static Local</span>
+      <button type="button" class="status-chip" id="healthBadge" title="Click to re-check GET /health">
+        <span class="dot dot-warn" id="healthDot" aria-hidden="true"></span>
+        <span id="healthText">API: Checking...</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar" aria-label="Configuration Sidebar">
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Input Configuration</h2>
+        <p class="sidebar-desc">
+          Upload a service inventory CSV or load demo workloads, then specify a monthly USD budget cap.
+        </p>
+
+        <div class="field">
+          <label for="csvInput">Workloads CSV</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="csvInput" accept=".csv,text/csv" aria-label="Upload workloads CSV file" />
+            <div class="dropzone-title">Drop CSV or click to browse</div>
+            <div class="dropzone-sub">RFC-4180 · UTF-8 · Max 10 expanded variables</div>
+          </div>
+          <div class="file-meta" id="fileMeta" hidden>
+            <span class="file-meta-name" id="fileName"></span>
+            <button type="button" class="file-clear-btn" id="clearFileBtn" title="Remove workloads" aria-label="Clear loaded workloads">Clear</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="budgetInput">Monthly Budget Cap</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">USD</span>
+            <input
+              type="number"
+              id="budgetInput"
+              value="500.00"
+              min="0.01"
+              step="0.01"
+              placeholder="500.00"
+            />
+          </div>
+          <div class="field-hint">Positive amount, up to 2 decimal places.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Actions</h2>
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="optimizeBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Run Optimization</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="demoBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Use Demo Data</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Required CSV Columns</h2>
+        <ul class="schema-list">
+          <li>service_name</li>
+          <li>type (database|api|etl_batch|frontend)</li>
+          <li>required_cpu (int > 0)</li>
+          <li>required_ram (GB > 0)</li>
+          <li>traffic (high|medium|low)</li>
+          <li>uptime (critical|standard|flexible)</li>
+          <li>needs_backup (true|false)</li>
+          <li>avg_cpu_utilization (0–100)</li>
+          <li>idle_hours_per_day (0–24)</li>
+        </ul>
+        <p class="schema-note">
+          Rows with <strong>needs_backup=true</strong> expand into 2 variables (primary + replica).
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Resource Allocation Workspace</h1>
+          <p class="page-subtitle">SWI-Prolog constraint eligibility, CSP preprocessing, and search-based cloud cost optimization.</p>
+        </div>
+        <span class="page-meta" id="workspaceStateMeta">STATE: IDLE</span>
+      </div>
+
+      <!-- Inline Alert Strip -->
+      <div id="alertBanner" class="alert" role="alert"></div>
+
+      <!-- Unified Divided KPI Strip -->
+      <section class="kpi-strip" id="kpiStrip" aria-label="Optimization Summary Metrics">
+        <div class="kpi-cell">
+          <div class="kpi-label">Total Monthly Cost</div>
+          <div class="kpi-value is-muted" id="kpiCost">—</div>
+          <div class="kpi-sub" id="kpiCostSub">Awaiting optimization run</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Estimated Savings</div>
+          <div class="kpi-value is-muted" id="kpiSavings">—</div>
+          <div class="kpi-sub" id="kpiSavingsSub">vs. naive baseline</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Status & Violations</div>
+          <div class="kpi-value is-muted" id="kpiStatus">—</div>
+          <div class="kpi-sub" id="kpiStatusSub">No active result</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Selected Algorithm</div>
+          <div class="kpi-value is-muted" id="kpiAlgo">—</div>
+          <div class="kpi-sub" id="kpiAlgoSub">A* · Greedy · Hill Climbing</div>
+        </div>
+      </section>
+
+      <!-- Allocation Plan Table -->
+      <section class="panel" id="allocationsPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Allocation Plan</h2>
+            <p class="panel-sub" id="allocationsSummary">Server assignments, effective monthly cost (USD), sharing links, and backup replicas.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="allocationsCountTag">0 allocations</span>
+            <span class="count-tag" id="allocationsTotalTag" hidden>Total: —</span>
+          </div>
+        </div>
+
+        <div class="empty-state" id="allocationsEmpty">
+          <strong>No allocation results yet</strong>
+          Click <strong>Use Demo Data</strong> or upload a CSV and run optimization to view server assignments and cost breakdown.
+        </div>
+
+        <div class="table-wrap" id="allocationsTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Provider / Server ID</th>
+                <th>Tier</th>
+                <th>Type / Region</th>
+                <th>Sharing / Replica</th>
+                <th class="num">Effective Cost / mo</th>
+              </tr>
+            </thead>
+            <tbody id="allocationsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-note" id="allocationsFooter" hidden>
+          <span id="allocationsFooterLeft">Effective costs converted from integer cents to USD for display.</span>
+          <span id="allocationsFooterRight"></span>
+        </div>
+      </section>
+
+      <!-- Algorithm Benchmark Comparison & Offline-Safe Charts -->
+      <section class="panel" id="comparisonPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
+            <p class="panel-sub" id="comparisonSummary">Cost, execution runtime, and search effort across A* Search, Greedy Best-First, and Hill Climbing.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="comparisonCountTag">0 algorithms</span>
+            <span class="count-tag" id="comparisonFeasibleTag" hidden>0 feasible</span>
+          </div>
+        </div>
+
+        <div class="empty-state" id="comparisonEmpty">
+          <strong>No benchmark data yet</strong>
+          Run optimization or load demo data to compare search algorithms side by side.
+        </div>
+
+        <div class="charts-grid" id="comparisonCharts" hidden></div>
+
+        <div class="table-wrap" id="comparisonTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Status</th>
+                <th class="num">Total Cost / mo</th>
+                <th class="num">Exec Runtime</th>
+                <th class="num">End-to-End</th>
+                <th class="num">Search Effort</th>
+                <th class="num">Violations</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-note" id="comparisonFooter" hidden>
+          <span id="comparisonFooterLeft">Offline-safe native charts rendered directly from backend benchmark output.</span>
+          <span id="comparisonFooterRight"></span>
+        </div>
+      </section>
+
+      <!-- Prolog Rules & Advisory Warnings Panel -->
+      <section class="panel" id="prologPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Prolog Rules & Advisory Warnings</h2>
+            <p class="panel-sub">Eligibility inference logs and idle-shutdown advisories (always displayed, including infeasible runs).</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="logsCountTag">0 logs</span>
+            <span class="count-tag" id="warningsCountTag">0 warnings</span>
+            <div class="seg-tabs" role="tablist" aria-label="Filter reasoning output">
+              <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-filter="logs">Prolog Logs</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-filter="warnings">Warnings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="prologEmpty">
+          <strong>No reasoning trace available</strong>
+          SWI-Prolog tier eligibility logs and advisory warnings will appear here after an optimization run.
+        </div>
+
+        <ul class="feed-list" id="prologFeed" hidden></ul>
+      </section>
+
+      <!-- Loaded Workloads Inventory -->
+      <section class="panel" id="servicesPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Workload Inventory</h2>
+            <p class="panel-sub" id="servicesSummary">Upload a CSV file or load demo data from the left rail to preview workloads.</p>
+          </div>
+          <span class="count-tag" id="servicesCountTag">0 base · 0 expanded</span>
+        </div>
+
+        <div class="empty-state" id="servicesEmpty">
+          <strong>No workloads loaded</strong>
+          Select a CSV file in the sidebar or click <strong>Use Demo Data</strong> to inspect services.
+        </div>
+
+        <div class="table-wrap" id="servicesTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Type</th>
+                <th class="num">CPU</th>
+                <th class="num">RAM (GB)</th>
+                <th>Traffic</th>
+                <th>Uptime</th>
+                <th>Backup</th>
+                <th class="num">Avg CPU %</th>
+                <th class="num">Idle hrs/day</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>CloudOptima · Air University Karachi (BS Data Science)</span>
+        <span>Offline-Safe Static Catalog Edition · RFC-001 v1.1</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const REQUIRED_HEADERS = [
+        "service_name",
+        "type",
+        "required_cpu",
+        "required_ram",
+        "traffic",
+        "uptime",
+        "needs_backup",
+        "avg_cpu_utilization",
+        "idle_hours_per_day"
+      ];
+      const VALID_TYPES = new Set(["database", "api", "etl_batch", "frontend"]);
+      const VALID_TRAFFIC = new Set(["high", "medium", "low"]);
+      const VALID_UPTIME = new Set(["critical", "standard", "flexible"]);
+      const MAX_EXPANDED_VARIABLES = 10;
+
+      const state = {
+        services: [],
+        source: null, // "csv" | "demo" | null
+        result: null,
+        lastRunBudget: null,
+        logFilter: "all",
+        busy: false,
+        healthChecking: false
+      };
+
+      // Topbar Health
+      const catalogModeBadge = document.getElementById("catalogModeBadge");
+      const healthBadge = document.getElementById("healthBadge");
+      const healthDot = document.getElementById("healthDot");
+      const healthText = document.getElementById("healthText");
+
+      // Controls
+      const csvInput = document.getElementById("csvInput");
+      const dropzone = document.getElementById("dropzone");
+      const fileMeta = document.getElementById("fileMeta");
+      const fileNameEl = document.getElementById("fileName");
+      const clearFileBtn = document.getElementById("clearFileBtn");
+      const budgetInput = document.getElementById("budgetInput");
+      const demoBtn = document.getElementById("demoBtn");
+      const optimizeBtn = document.getElementById("optimizeBtn");
+      const alertBanner = document.getElementById("alertBanner");
+      const workspaceStateMeta = document.getElementById("workspaceStateMeta");
+
+      // KPIs
+      const kpiCost = document.getElementById("kpiCost");
+      const kpiCostSub = document.getElementById("kpiCostSub");
+      const kpiSavings = document.getElementById("kpiSavings");
+      const kpiSavingsSub = document.getElementById("kpiSavingsSub");
+      const kpiStatus = document.getElementById("kpiStatus");
+      const kpiStatusSub = document.getElementById("kpiStatusSub");
+      const kpiAlgo = document.getElementById("kpiAlgo");
+      const kpiAlgoSub = document.getElementById("kpiAlgoSub");
+
+      // Allocations
+      const allocationsSummary = document.getElementById("allocationsSummary");
+      const allocationsCountTag = document.getElementById("allocationsCountTag");
+      const allocationsTotalTag = document.getElementById("allocationsTotalTag");
+      const allocationsEmpty = document.getElementById("allocationsEmpty");
+      const allocationsTableWrap = document.getElementById("allocationsTableWrap");
+      const allocationsTableBody = document.getElementById("allocationsTableBody");
+      const allocationsFooter = document.getElementById("allocationsFooter");
+      const allocationsFooterLeft = document.getElementById("allocationsFooterLeft");
+      const allocationsFooterRight = document.getElementById("allocationsFooterRight");
+
+      // Comparison
+      const comparisonSummary = document.getElementById("comparisonSummary");
+      const comparisonCountTag = document.getElementById("comparisonCountTag");
+      const comparisonFeasibleTag = document.getElementById("comparisonFeasibleTag");
+      const comparisonEmpty = document.getElementById("comparisonEmpty");
+      const comparisonCharts = document.getElementById("comparisonCharts");
+      const comparisonTableWrap = document.getElementById("comparisonTableWrap");
+      const comparisonTableBody = document.getElementById("comparisonTableBody");
+      const comparisonFooter = document.getElementById("comparisonFooter");
+      const comparisonFooterLeft = document.getElementById("comparisonFooterLeft");
+      const comparisonFooterRight = document.getElementById("comparisonFooterRight");
+
+      // Prolog & Warnings
+      const logsCountTag = document.getElementById("logsCountTag");
+      const warningsCountTag = document.getElementById("warningsCountTag");
+      const prologEmpty = document.getElementById("prologEmpty");
+      const prologFeed = document.getElementById("prologFeed");
+      const filterTabs = Array.from(document.querySelectorAll(".seg-tab[data-filter]"));
+
+      // Workload Inventory
+      const servicesSummary = document.getElementById("servicesSummary");
+      const servicesCountTag = document.getElementById("servicesCountTag");
+      const servicesEmpty = document.getElementById("servicesEmpty");
+      const servicesTableWrap = document.getElementById("servicesTableWrap");
+      const servicesTableBody = document.getElementById("servicesTableBody");
+
+      // ---------- Formatting Helpers ----------
+
+      function isFiniteNumber(val) {
+        return typeof val === "number" && Number.isFinite(val);
+      }
+
+      function formatCentsAsUsd(cents) {
+        if (!isFiniteNumber(cents)) return "N/A";
+        const rounded = Math.round(cents);
+        if (rounded === 0) return "$0.00";
+        const absDollars = Math.abs(rounded) / 100;
+        const formatted = absDollars.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return (rounded < 0 ? "-$" : "$") + formatted;
+      }
+
+      function formatUsd(usd) {
+        if (!isFiniteNumber(usd)) return "N/A";
+        if (Math.abs(usd) < 0.005) return "$0.00";
+        const formatted = Math.abs(usd).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return (usd < 0 ? "-$" : "$") + formatted;
+      }
+
+      function formatMs(ms) {
+        if (!isFiniteNumber(ms)) return "N/A";
+        if (ms < 0.1 && ms > 0) return ms.toFixed(3) + " ms";
+        if (ms >= 1000) return ms.toFixed(1) + " ms";
+        return ms.toFixed(2) + " ms";
+      }
+
+      function normalizeStatus(rawStatus, feasibleFlag) {
+        if (typeof rawStatus === "string" && rawStatus.trim()) {
+          return rawStatus.trim().toUpperCase();
+        }
+        if (feasibleFlag === false) return "INFEASIBLE";
+        if (feasibleFlag === true) return "FEASIBLE";
+        return "UNKNOWN";
+      }
+
+      function statusTone(status) {
+        if (status === "OPTIMAL" || status === "FEASIBLE") return "is-ok";
+        if (status === "INFEASIBLE" || status === "ERROR" || status === "FAILED") return "is-err";
+        return "is-warn";
+      }
+
+      function dotClassForTone(tone) {
+        if (tone === "is-ok") return "dot dot-ok";
+        if (tone === "is-err") return "dot dot-err";
+        return "dot dot-warn";
+      }
+
+      function createStatusPill(statusText, tone) {
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + tone;
+        const dot = document.createElement("span");
+        dot.className = dotClassForTone(tone);
+        dot.setAttribute("aria-hidden", "true");
+        pill.appendChild(dot);
+        pill.appendChild(document.createTextNode(statusText));
+        return pill;
+      }
+
+      // ---------- UI & Network Helpers ----------
+
+      function showAlert(message, kind) {
+        alertBanner.textContent = message;
+        let cls = "alert show ";
+        if (kind === "info") cls += "alert-info";
+        else if (kind === "warn") cls += "alert-warn";
+        else if (kind === "ok") cls += "alert-ok";
+        else cls += "alert-error";
+        alertBanner.className = cls;
+      }
+
+      function clearAlert() {
+        alertBanner.textContent = "";
+        alertBanner.className = "alert";
+      }
+
+      function setBusy(isBusy, activeBtn) {
+        state.busy = isBusy;
+        demoBtn.disabled = isBusy;
+        optimizeBtn.disabled = isBusy;
+        csvInput.disabled = isBusy;
+        budgetInput.disabled = isBusy;
+        clearFileBtn.disabled = isBusy;
+        demoBtn.classList.remove("loading");
+        optimizeBtn.classList.remove("loading");
+        if (isBusy && activeBtn) {
+          activeBtn.classList.add("loading");
+        }
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs);
+        try {
+          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + "s. Check that the backend server is responsive.");
+          }
+          throw new Error("Network error: unable to reach the CloudOptima API server.");
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function extractApiError(response, rawText) {
+        if (rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed.detail) && parsed.detail.length > 0) {
+              return parsed.detail
+                .map(function (item) {
+                  if (!item || typeof item !== "object") return String(item);
+                  const loc = Array.isArray(item.loc)
+                    ? item.loc.filter(function (part) { return part !== "body" && part !== "query"; }).join(".")
+                    : "";
+                  const msg = item.msg || JSON.stringify(item);
+                  return loc ? loc + ": " + msg : msg;
+                })
+                .join(" | ");
+            }
+            if (typeof parsed.detail === "string" && parsed.detail.trim()) {
+              return parsed.detail.trim();
+            }
+            if (typeof parsed.error === "string" && parsed.error.trim()) {
+              return parsed.error.trim();
+            }
+            if (typeof parsed.message === "string" && parsed.message.trim()) {
+              return parsed.message.trim();
+            }
+          } catch (_ignore) {
+            const snippet = rawText.trim().slice(0, 180);
+            if (snippet) return snippet;
+          }
+        }
+        return "Request failed (HTTP " + response.status + (response.statusText ? " " + response.statusText : "") + ").";
+      }
+
+      // ---------- Live Health Check (GET /health) ----------
+
+      async function checkHealth() {
+        if (state.healthChecking) return;
+        state.healthChecking = true;
+        healthDot.className = "dot dot-warn";
+        healthText.textContent = "API: Checking...";
+
+        try {
+          const res = await fetchWithTimeout("/health", { method: "GET" }, 10000);
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          if (isFiniteNumber(data.catalog_rows)) {
+            catalogModeBadge.textContent = "Catalog: Static (" + data.catalog_rows + " SKUs)";
+          } else {
+            catalogModeBadge.textContent = "Catalog: Static Local";
+          }
+
+          const allOk = data.status === "ok" && data.app === true && data.prolog === true && data.catalog === true;
+          if (allOk) {
+            healthDot.className = "dot dot-ok";
+            healthText.textContent = "API: Healthy · Prolog OK";
+          } else {
+            const issues = [];
+            if (data.app === false) issues.push("app");
+            if (data.prolog === false) issues.push("prolog");
+            if (data.catalog === false) issues.push("catalog");
+            healthDot.className = "dot dot-warn";
+            healthText.textContent = issues.length > 0
+              ? "API: Degraded (" + issues.join(", ") + ")"
+              : "API: " + String(data.status || "degraded");
+          }
+        } catch (_err) {
+          healthDot.className = "dot dot-err";
+          healthText.textContent = "API: Offline";
+        } finally {
+          state.healthChecking = false;
+        }
+      }
+
+      // ---------- Reset Helpers ----------
+
+      function resetResultPanels() {
+        state.result = null;
+        state.lastRunBudget = null;
+        workspaceStateMeta.className = "page-meta";
+
+        // KPIs
+        kpiCost.textContent = "—";
+        kpiCost.className = "kpi-value is-muted";
+        kpiCostSub.textContent = "Awaiting optimization run";
+        kpiCostSub.className = "kpi-sub";
+
+        kpiSavings.textContent = "—";
+        kpiSavings.className = "kpi-value is-muted";
+        kpiSavingsSub.textContent = "vs. naive baseline";
+        kpiSavingsSub.className = "kpi-sub";
+
+        kpiStatus.textContent = "—";
+        kpiStatus.className = "kpi-value is-muted";
+        kpiStatusSub.textContent = "No active result";
+        kpiStatusSub.className = "kpi-sub";
+        kpiStatusSub.title = "";
+
+        kpiAlgo.textContent = "—";
+        kpiAlgo.className = "kpi-value is-muted";
+        kpiAlgo.title = "";
+        kpiAlgoSub.textContent = "A* · Greedy · Hill Climbing";
+        kpiAlgoSub.className = "kpi-sub";
+
+        // Allocations
+        allocationsSummary.textContent = "Server assignments, effective monthly cost (USD), sharing links, and backup replicas.";
+        allocationsCountTag.textContent = "0 allocations";
+        allocationsCountTag.className = "count-tag";
+        allocationsTotalTag.hidden = true;
+        allocationsTotalTag.textContent = "Total: —";
+        allocationsTableBody.textContent = "";
+        allocationsTableWrap.hidden = true;
+        allocationsFooter.hidden = true;
+        allocationsEmpty.className = "empty-state";
+        allocationsEmpty.textContent = "";
+        const emptyTitle = document.createElement("strong");
+        emptyTitle.textContent = "No allocation results yet";
+        allocationsEmpty.appendChild(emptyTitle);
+        allocationsEmpty.appendChild(document.createTextNode("Click "));
+        const demoStrong = document.createElement("strong");
+        demoStrong.textContent = "Use Demo Data";
+        allocationsEmpty.appendChild(demoStrong);
+        allocationsEmpty.appendChild(
+          document.createTextNode(" or upload a CSV and run optimization to view server assignments and cost breakdown.")
+        );
+        allocationsEmpty.hidden = false;
+
+        // Comparison
+        comparisonSummary.textContent = "Cost, execution runtime, and search effort across A* Search, Greedy Best-First, and Hill Climbing.";
+        comparisonCountTag.textContent = "0 algorithms";
+        comparisonCountTag.className = "count-tag";
+        comparisonFeasibleTag.hidden = true;
+        comparisonCharts.textContent = "";
+        comparisonCharts.hidden = true;
+        comparisonTableBody.textContent = "";
+        comparisonTableWrap.hidden = true;
+        comparisonFooter.hidden = true;
+        comparisonEmpty.hidden = false;
+
+        // Prolog & Warnings
+        logsCountTag.textContent = "0 logs";
+        warningsCountTag.textContent = "0 warnings";
+        warningsCountTag.className = "count-tag";
+        prologFeed.textContent = "";
+        prologFeed.hidden = true;
+        prologEmpty.hidden = false;
+        prologEmpty.textContent = "";
+        const pTitle = document.createElement("strong");
+        pTitle.textContent = "No reasoning trace available";
+        prologEmpty.appendChild(pTitle);
+        prologEmpty.appendChild(
+          document.createTextNode("SWI-Prolog tier eligibility logs and advisory warnings will appear here after an optimization run.")
+        );
+      }
+
+      function clearStaleWorkloadAndResults(resetFileInput) {
+        state.services = [];
+        state.source = null;
+        servicesTableBody.textContent = "";
+        servicesTableWrap.hidden = true;
+        servicesEmpty.hidden = false;
+        servicesSummary.textContent = "Upload a CSV file or load demo data from the left rail to preview workloads.";
+        servicesCountTag.textContent = "0 base · 0 expanded";
+        fileMeta.hidden = true;
+        fileNameEl.textContent = "";
+        workspaceStateMeta.textContent = "STATE: IDLE";
+        if (resetFileInput) {
+          csvInput.value = "";
+        }
+        resetResultPanels();
+      }
+
+      // ---------- KPI Renderer ----------
+
+      function renderKpis(data) {
+        const status = normalizeStatus(data.status, data.feasible);
+        const tone = statusTone(status);
+        const hasCentsTotal = isFiniteNumber(data.total_monthly_cost);
+        const hasUsdTotal = isFiniteNumber(data.total_cost);
+        const hasBudget = isFiniteNumber(data.budget_cap);
+
+        if (hasCentsTotal) {
+          kpiCost.textContent = formatCentsAsUsd(data.total_monthly_cost);
+          kpiCost.className = "kpi-value";
+        } else if (hasUsdTotal) {
+          kpiCost.textContent = formatUsd(data.total_cost);
+          kpiCost.className = "kpi-value";
+        } else {
+          kpiCost.textContent = "N/A";
+          kpiCost.className = "kpi-value is-muted";
+        }
+
+        if (hasBudget) {
+          const totalUsd = hasCentsTotal
+            ? data.total_monthly_cost / 100
+            : (hasUsdTotal ? data.total_cost : null);
+          if (totalUsd !== null) {
+            const diff = data.budget_cap - totalUsd;
+            if (diff >= -0.005) {
+              kpiCostSub.textContent = "Cap " + formatUsd(data.budget_cap) + " · " + formatUsd(Math.max(0, diff)) + " remaining";
+              kpiCostSub.className = "kpi-sub is-ok";
+            } else {
+              kpiCostSub.textContent = "Cap " + formatUsd(data.budget_cap) + " · over by " + formatUsd(Math.abs(diff));
+              kpiCostSub.className = "kpi-sub is-err";
+            }
+          } else {
+            kpiCostSub.textContent = "Budget cap: " + formatUsd(data.budget_cap) + " (no feasible plan)";
+            kpiCostSub.className = "kpi-sub";
+          }
+        } else {
+          kpiCostSub.textContent = (hasCentsTotal || hasUsdTotal) ? "Monthly optimized spend" : "No feasible plan";
+          kpiCostSub.className = "kpi-sub";
+        }
+
+        if (isFiniteNumber(data.estimated_savings)) {
+          const sav = data.estimated_savings;
+          kpiSavings.textContent = formatCentsAsUsd(sav);
+          if (sav > 0) kpiSavings.className = "kpi-value is-ok";
+          else if (sav < 0) kpiSavings.className = "kpi-value is-err";
+          else kpiSavings.className = "kpi-value";
+
+          if (isFiniteNumber(data.naive_baseline_cost)) {
+            const baseStr = formatCentsAsUsd(data.naive_baseline_cost);
+            if (data.naive_baseline_cost > 0) {
+              const pct = (sav / data.naive_baseline_cost) * 100;
+              const pctStr = (pct > 0 ? "+" : "") + pct.toFixed(1) + "%";
+              kpiSavingsSub.textContent = "Baseline " + baseStr + " (" + pctStr + ")";
+            } else {
+              kpiSavingsSub.textContent = "Baseline " + baseStr;
+            }
+            kpiSavingsSub.className = sav < 0 ? "kpi-sub is-err" : "kpi-sub";
+          } else {
+            kpiSavingsSub.textContent = sav < 0 ? "Higher than baseline" : "vs. naive baseline";
+            kpiSavingsSub.className = sav < 0 ? "kpi-sub is-err" : "kpi-sub";
+          }
+        } else {
+          kpiSavings.textContent = "N/A";
+          kpiSavings.className = "kpi-value is-muted";
+          kpiSavingsSub.textContent = isFiniteNumber(data.naive_baseline_cost)
+            ? "Baseline " + formatCentsAsUsd(data.naive_baseline_cost)
+            : "No feasible baseline comparison";
+          kpiSavingsSub.className = "kpi-sub";
+        }
+
+        kpiStatus.textContent = "";
+        kpiStatus.className = "kpi-value";
+        kpiStatus.appendChild(createStatusPill(status, tone));
+
+        const violLabel = isFiniteNumber(data.violations) ? String(data.violations) : "N/A";
+        const reason = (typeof data.termination_reason === "string" && data.termination_reason.trim())
+          ? data.termination_reason.trim()
+          : "";
+        kpiStatusSub.textContent = reason
+          ? "Violations: " + violLabel + " · " + reason
+          : "Violations: " + violLabel;
+        kpiStatusSub.className = tone === "is-err" ? "kpi-sub is-err" : "kpi-sub";
+        kpiStatusSub.title = kpiStatusSub.textContent;
+
+        const rawAlgo = (typeof data.best_algorithm === "string" && data.best_algorithm.trim() && data.best_algorithm.trim() !== "None")
+          ? data.best_algorithm.trim()
+          : ((typeof data.algorithm === "string" && data.algorithm.trim() && data.algorithm.trim() !== "None")
+            ? data.algorithm.trim()
+            : "None");
+        kpiAlgo.textContent = rawAlgo;
+        kpiAlgo.className = rawAlgo === "None" ? "kpi-value is-muted" : "kpi-value";
+        kpiAlgo.title = rawAlgo;
+
+        const source = (typeof data.solution_source === "string" && data.solution_source.trim())
+          ? data.solution_source.trim()
+          : "none";
+        kpiAlgoSub.textContent = "Source: " + source;
+        kpiAlgoSub.className = "kpi-sub";
+      }
+
+      // ---------- Allocation Plan Renderer ----------
+
+      function normalizeSharedList(value) {
+        if (Array.isArray(value)) {
+          return value.map(function (v) { return String(v ?? "").trim(); }).filter(Boolean);
+        }
+        if (typeof value === "string" && value.trim()) {
+          return value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+        return [];
+      }
+
+      function renderAllocations(data) {
+        const allocations = Array.isArray(data.allocations) ? data.allocations : [];
+        const status = normalizeStatus(data.status, data.feasible);
+        const budgetText = isFiniteNumber(data.budget_cap) ? formatUsd(data.budget_cap) : null;
+        const reason = (typeof data.termination_reason === "string" && data.termination_reason.trim())
+          ? data.termination_reason.trim()
+          : "unspecified";
+
+        allocationsTableBody.textContent = "";
+
+        if (allocations.length === 0) {
+          allocationsTableWrap.hidden = true;
+          allocationsFooter.hidden = true;
+          allocationsCountTag.textContent = "0 allocations";
+          allocationsCountTag.className = status === "INFEASIBLE" ? "count-tag is-err" : "count-tag";
+          allocationsTotalTag.hidden = true;
+          allocationsEmpty.textContent = "";
+
+          if (status === "INFEASIBLE" || data.feasible === false) {
+            allocationsSummary.textContent = "Solver proved no valid placement satisfies all constraints.";
+            allocationsEmpty.className = "empty-state is-infeasible";
+            const strong = document.createElement("strong");
+            strong.textContent = "No feasible allocation plan (" + status + ")";
+            allocationsEmpty.appendChild(strong);
+            const msg = document.createElement("span");
+            msg.appendChild(document.createTextNode("Termination reason: "));
+            const codeEl = document.createElement("code");
+            codeEl.textContent = reason;
+            msg.appendChild(codeEl);
+            if (budgetText) {
+              msg.appendChild(document.createTextNode(" under a " + budgetText + " monthly budget cap."));
+            } else {
+              msg.appendChild(document.createTextNode("."));
+            }
+            msg.appendChild(
+              document.createTextNode(" Increase the Monthly Budget Cap in the left sidebar and click Run Optimization, or inspect Prolog eligibility logs and warnings below.")
+            );
+            allocationsEmpty.appendChild(msg);
+          } else {
+            allocationsSummary.textContent = "No workload placements returned by the optimizer.";
+            allocationsEmpty.className = "empty-state";
+            const strong = document.createElement("strong");
+            strong.textContent = "No allocations returned";
+            allocationsEmpty.appendChild(strong);
+            allocationsEmpty.appendChild(document.createTextNode("The backend returned an empty allocations list for this run."));
+          }
+          allocationsEmpty.hidden = false;
+          return;
+        }
+
+        let sharedCount = 0;
+        let replicaCount = 0;
+        let sumCents = 0;
+        let allHaveCents = true;
+
+        for (const item of allocations) {
+          const tr = document.createElement("tr");
+
+          const tdSvc = document.createElement("td");
+          tdSvc.className = "svc-name";
+          tdSvc.textContent = String(item.service_name || item.service || item.workload || "—");
+          tr.appendChild(tdSvc);
+
+          // Provider / Server ID (maps backend server_id cleanly)
+          const tdInst = document.createElement("td");
+          const instWrap = document.createElement("div");
+          instWrap.className = "instance-cell";
+          const serverId = item.server_id || item.instance_type || item.instance_name || item.instance || item.sku || "—";
+          const primarySpan = document.createElement("span");
+          primarySpan.className = "instance-primary";
+          primarySpan.textContent = String(serverId);
+          instWrap.appendChild(primarySpan);
+          if (item.provider || (item.instance_id && item.instance_id !== serverId)) {
+            const subSpan = document.createElement("span");
+            subSpan.className = "instance-sub";
+            const parts = [];
+            if (item.provider) parts.push(String(item.provider));
+            if (item.instance_id && item.instance_id !== serverId) parts.push(String(item.instance_id));
+            subSpan.textContent = parts.join(" · ");
+            instWrap.appendChild(subSpan);
+          }
+          tdInst.appendChild(instWrap);
+          tr.appendChild(tdInst);
+
+          const tdTier = document.createElement("td");
+          const tierVal = String(item.tier || item.pricing_tier || "—");
+          const tierTag = document.createElement("span");
+          const tierLower = tierVal.toLowerCase();
+          if (tierLower.includes("dedicated")) tierTag.className = "tag tag-dedicated";
+          else if (tierLower.includes("spot")) tierTag.className = "tag tag-spot";
+          else tierTag.className = "tag";
+          tierTag.textContent = tierVal;
+          tdTier.appendChild(tierTag);
+          tr.appendChild(tdTier);
+
+          // Type / Region (shows region + workload type; also supports cpu/ram if provided)
+          const tdMeta = document.createElement("td");
+          const specParts = [];
+          const cpu = item.cpu ?? item.vcpu ?? item.vcpus ?? item.instance_cpu;
+          const ram = item.ram ?? item.ram_gb ?? item.memory_gb ?? item.instance_ram;
+          if (isFiniteNumber(cpu)) specParts.push(cpu + " vCPU");
+          if (isFiniteNumber(ram)) specParts.push(ram + " GB");
+          const specText = specParts.join(" / ");
+          const typeText = item.type ? String(item.type) : "";
+          const regionText = item.region ? String(item.region) : "";
+          const primaryMeta = specText || regionText || typeText;
+          const secondaryMeta = specText
+            ? [typeText, regionText].filter(Boolean).join(" · ")
+            : (regionText && typeText ? typeText : "");
+
+          if (primaryMeta) {
+            const metaWrap = document.createElement("div");
+            metaWrap.className = "instance-cell";
+            const m1 = document.createElement("span");
+            m1.className = "instance-primary";
+            m1.textContent = primaryMeta;
+            metaWrap.appendChild(m1);
+            if (secondaryMeta) {
+              const m2 = document.createElement("span");
+              m2.className = "instance-sub";
+              m2.textContent = secondaryMeta;
+              metaWrap.appendChild(m2);
+            }
+            tdMeta.appendChild(metaWrap);
+          } else {
+            tdMeta.textContent = "—";
+          }
+          tr.appendChild(tdMeta);
+
+          const tdLinks = document.createElement("td");
+          tdLinks.className = "wrap-cell";
+          const chipGroup = document.createElement("div");
+          chipGroup.className = "chip-group";
+          const sharedList = normalizeSharedList(item.shared_with);
+          const replicaOf = (typeof item.replica_of === "string" && item.replica_of.trim())
+            ? item.replica_of.trim()
+            : "";
+
+          if (replicaOf) {
+            replicaCount++;
+            const repTag = document.createElement("span");
+            repTag.className = "tag tag-replica";
+            repTag.textContent = "replica of " + replicaOf;
+            chipGroup.appendChild(repTag);
+          }
+          if (sharedList.length > 0) {
+            sharedCount++;
+            for (const peer of sharedList) {
+              const shTag = document.createElement("span");
+              shTag.className = "tag tag-shared";
+              shTag.textContent = "shared: " + peer;
+              chipGroup.appendChild(shTag);
+            }
+          }
+          if (!replicaOf && sharedList.length === 0) {
+            const dash = document.createElement("span");
+            dash.className = "muted-cell";
+            dash.textContent = "—";
+            chipGroup.appendChild(dash);
+          }
+          tdLinks.appendChild(chipGroup);
+          tr.appendChild(tdLinks);
+
+          const tdCost = document.createElement("td");
+          tdCost.className = "num";
+          if (isFiniteNumber(item.effective_cost)) {
+            sumCents += Math.round(item.effective_cost);
+            tdCost.textContent = formatCentsAsUsd(item.effective_cost);
+          } else {
+            allHaveCents = false;
+            tdCost.textContent = "N/A";
+            tdCost.className = "num muted-cell";
+          }
+          tr.appendChild(tdCost);
+
+          allocationsTableBody.appendChild(tr);
+        }
+
+        allocationsSummary.textContent =
+          "Showing " + allocations.length + " workload placement(s) (" + sharedCount + " shared, " + replicaCount + " replica).";
+        allocationsCountTag.textContent = allocations.length + (allocations.length === 1 ? " allocation" : " allocations");
+        allocationsCountTag.className = "count-tag is-ok";
+
+        if (isFiniteNumber(data.total_monthly_cost)) {
+          allocationsTotalTag.textContent = "Total: " + formatCentsAsUsd(data.total_monthly_cost);
+          allocationsTotalTag.hidden = false;
+        } else if (isFiniteNumber(data.total_cost)) {
+          allocationsTotalTag.textContent = "Total: " + formatUsd(data.total_cost);
+          allocationsTotalTag.hidden = false;
+        } else {
+          allocationsTotalTag.hidden = true;
+        }
+
+        allocationsFooterLeft.textContent = "Effective costs converted from integer cents to USD for display.";
+        allocationsFooterRight.textContent = allHaveCents
+          ? "Row sum: " + formatCentsAsUsd(sumCents)
+          : "Row sum: N/A (incomplete cost fields)";
+        allocationsFooter.hidden = false;
+
+        allocationsEmpty.hidden = true;
+        allocationsTableWrap.hidden = false;
+      }
+
+      // ---------- Comparison Benchmark Table & Offline-Safe Charts ----------
+
+      function getComparisonCostUsd(row) {
+        if (isFiniteNumber(row.total_monthly_cost)) return row.total_monthly_cost / 100;
+        if (isFiniteNumber(row.total_cost)) return row.total_cost;
+        return null;
+      }
+
+      function getComparisonRuntimeMs(row) {
+        if (isFiniteNumber(row.execution_time_ms)) return row.execution_time_ms;
+        if (isFiniteNumber(row.runtime_ms)) return row.runtime_ms;
+        return null;
+      }
+
+      function getComparisonEffort(row) {
+        const neighbors = isFiniteNumber(row.evaluated_neighbors)
+          ? row.evaluated_neighbors
+          : (isFiniteNumber(row.neighbors_evaluated) ? row.neighbors_evaluated : null);
+
+        if (isFiniteNumber(row.nodes_explored)) {
+          return {
+            value: row.nodes_explored,
+            unit: "nodes",
+            text: row.nodes_explored.toLocaleString("en-US") + " nodes",
+            sub: ""
+          };
+        }
+        if (isFiniteNumber(row.iterations)) {
+          return {
+            value: row.iterations,
+            unit: "iters",
+            text: row.iterations.toLocaleString("en-US") + " iters",
+            sub: neighbors !== null ? neighbors.toLocaleString("en-US") + " eval" : ""
+          };
+        }
+        if (neighbors !== null) {
+          return {
+            value: neighbors,
+            unit: "eval",
+            text: neighbors.toLocaleString("en-US") + " eval",
+            sub: ""
+          };
+        }
+        return null;
+      }
+
+      function buildBarChartCard(config) {
+        const card = document.createElement("div");
+        card.className = "chart-card";
+        card.dataset.budgetLine = "none";
+
+        const head = document.createElement("div");
+        head.className = "chart-head";
+        const title = document.createElement("h3");
+        title.className = "chart-title";
+        title.textContent = config.title;
+        head.appendChild(title);
+
+        const unit = document.createElement("span");
+        unit.className = "chart-unit";
+        unit.textContent = config.unit;
+        head.appendChild(unit);
+        card.appendChild(head);
+
+        const validValues = config.items
+          .map(function (it) { return it.value; })
+          .filter(function (v) { return isFiniteNumber(v) && v >= 0; });
+
+        if (validValues.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "chart-empty";
+          const st = document.createElement("strong");
+          st.textContent = "No numeric data";
+          empty.appendChild(st);
+          empty.appendChild(document.createTextNode(config.emptyText));
+          card.appendChild(empty);
+          return card;
+        }
+
+        const maxData = Math.max.apply(null, validValues);
+        let scaleMax = maxData > 0 ? maxData * 1.15 : 1;
+        let showBudgetLine = false;
+        let budgetOffScale = false;
+
+        if (isFiniteNumber(config.budgetCap) && config.budgetCap > 0) {
+          if (config.budgetCap <= maxData * 2.2) {
+            scaleMax = Math.max(maxData, config.budgetCap) * 1.12;
+            showBudgetLine = true;
+            card.dataset.budgetLine = "shown";
+          } else {
+            budgetOffScale = true;
+            card.dataset.budgetLine = "off-scale";
+          }
+        }
+
+        const rowsWrap = document.createElement("div");
+        rowsWrap.className = "chart-rows";
+
+        for (const item of config.items) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "chart-row";
+          if (item.tooltip) rowEl.title = item.tooltip;
+
+          const meta = document.createElement("div");
+          meta.className = "chart-row-meta";
+
+          const lbl = document.createElement("span");
+          lbl.className = item.isWinner ? "chart-row-label is-best" : "chart-row-label";
+          lbl.textContent = item.label;
+          meta.appendChild(lbl);
+
+          const val = document.createElement("span");
+          val.className = isFiniteNumber(item.value) ? "chart-row-val" : "chart-row-val is-null";
+          val.textContent = item.displayText;
+          meta.appendChild(val);
+          rowEl.appendChild(meta);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+
+          const fill = document.createElement("div");
+          if (isFiniteNumber(item.value) && item.value >= 0) {
+            const pct = Math.min(100, (item.value / scaleMax) * 100);
+            fill.style.width = (pct > 0 && pct < 1.5 ? 1.5 : pct).toFixed(2) + "%";
+            if (item.isWinner) fill.className = "bar-fill is-best";
+            else if (item.isFeasible) fill.className = "bar-fill is-other-feasible";
+            else fill.className = "bar-fill";
+          } else {
+            fill.style.width = "0%";
+            fill.className = "bar-fill is-null";
+          }
+          track.appendChild(fill);
+
+          if (showBudgetLine) {
+            const marker = document.createElement("div");
+            marker.className = "budget-marker";
+            marker.style.left = Math.min(100, (config.budgetCap / scaleMax) * 100).toFixed(2) + "%";
+            marker.title = "Budget cap: " + formatUsd(config.budgetCap);
+            track.appendChild(marker);
+          }
+
+          rowEl.appendChild(track);
+          rowsWrap.appendChild(rowEl);
+        }
+
+        card.appendChild(rowsWrap);
+
+        const axis = document.createElement("div");
+        axis.className = "chart-axis";
+        const minLbl = document.createElement("span");
+        minLbl.textContent = "0";
+        const midLbl = document.createElement("span");
+        midLbl.textContent = budgetOffScale ? "Cap " + formatUsd(config.budgetCap) + " (off-scale)" : config.formatTick(scaleMax / 2);
+        const maxLbl = document.createElement("span");
+        maxLbl.textContent = config.formatTick(scaleMax);
+        axis.appendChild(minLbl);
+        axis.appendChild(midLbl);
+        axis.appendChild(maxLbl);
+        card.appendChild(axis);
+
+        return card;
+      }
+
+      function renderComparison(data) {
+        const rows = Array.isArray(data.comparison) ? data.comparison : [];
+        comparisonCharts.textContent = "";
+        comparisonTableBody.textContent = "";
+
+        if (rows.length === 0) {
+          comparisonCharts.hidden = true;
+          comparisonTableWrap.hidden = true;
+          comparisonFooter.hidden = true;
+          comparisonEmpty.hidden = false;
+          comparisonCountTag.textContent = "0 algorithms";
+          comparisonCountTag.className = "count-tag";
+          comparisonFeasibleTag.hidden = true;
+          comparisonSummary.textContent = "No algorithm comparison entries returned for this run.";
+          return;
+        }
+
+        const bestAlgo = (typeof data.best_algorithm === "string" && data.best_algorithm.trim() && data.best_algorithm.trim() !== "None")
+          ? data.best_algorithm.trim().toLowerCase()
+          : null;
+
+        let feasibleCount = 0;
+        let cspMs = isFiniteNumber(data.csp_preprocessing_ms) ? data.csp_preprocessing_ms : null;
+
+        const costItems = [];
+        const runtimeItems = [];
+        const effortItems = [];
+
+        for (const row of rows) {
+          const algoName = String(row.algorithm || "Unknown");
+          const status = normalizeStatus(row.status, row.feasible);
+          const tone = statusTone(status);
+          const isFeasible = row.feasible === true || status === "OPTIMAL" || status === "FEASIBLE";
+          if (isFeasible) feasibleCount++;
+          const isWinner = isFeasible && bestAlgo !== null && algoName.trim().toLowerCase() === bestAlgo;
+
+          if (cspMs === null && isFiniteNumber(row.csp_preprocessing_ms)) {
+            cspMs = row.csp_preprocessing_ms;
+          }
+
+          const costUsd = getComparisonCostUsd(row);
+          const runtimeMs = getComparisonRuntimeMs(row);
+          const endToEndMs = isFiniteNumber(row.end_to_end_ms) ? row.end_to_end_ms : null;
+          const effort = getComparisonEffort(row);
+          const reason = (typeof row.termination_reason === "string" && row.termination_reason.trim())
+            ? row.termination_reason.trim()
+            : "";
+
+          const tooltipParts = [algoName + " (" + status + ")"];
+          if (reason) tooltipParts.push("Reason: " + reason);
+          if (costUsd !== null) tooltipParts.push("Cost: " + formatUsd(costUsd) + "/mo");
+          if (runtimeMs !== null) tooltipParts.push("Exec: " + formatMs(runtimeMs));
+          if (endToEndMs !== null) tooltipParts.push("End-to-End: " + formatMs(endToEndMs));
+          if (effort) tooltipParts.push("Effort: " + effort.text + (effort.sub ? " (" + effort.sub + ")" : ""));
+          const tooltipText = tooltipParts.join(" · ");
+
+          costItems.push({
+            label: algoName,
+            value: costUsd,
+            displayText: costUsd !== null ? formatUsd(costUsd) : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          runtimeItems.push({
+            label: algoName,
+            value: runtimeMs,
+            displayText: runtimeMs !== null ? formatMs(runtimeMs) : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          effortItems.push({
+            label: algoName,
+            value: effort ? effort.value : null,
+            displayText: effort ? effort.text : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          // Table row
+          const tr = document.createElement("tr");
+          if (isWinner) tr.className = "is-winner";
+
+          const tdAlgo = document.createElement("td");
+          tdAlgo.className = "svc-name";
+          tdAlgo.textContent = algoName;
+          if (isWinner) {
+            const bestBadge = document.createElement("span");
+            bestBadge.className = "tag tag-best";
+            bestBadge.textContent = "Best";
+            tdAlgo.appendChild(bestBadge);
+          }
+          tr.appendChild(tdAlgo);
+
+          const tdStatus = document.createElement("td");
+          const statusWrap = document.createElement("div");
+          statusWrap.className = "instance-cell";
+          const pillWrap = document.createElement("div");
+          pillWrap.appendChild(createStatusPill(status, tone));
+          statusWrap.appendChild(pillWrap);
+          if (reason) {
+            const reasonSpan = document.createElement("span");
+            reasonSpan.className = "instance-sub tabular";
+            reasonSpan.textContent = reason;
+            statusWrap.appendChild(reasonSpan);
+          }
+          tdStatus.appendChild(statusWrap);
+          tr.appendChild(tdStatus);
+
+          const tdCost = document.createElement("td");
+          tdCost.className = costUsd !== null ? "num" : "num muted-cell";
+          tdCost.textContent = costUsd !== null ? formatUsd(costUsd) : "N/A";
+          tr.appendChild(tdCost);
+
+          const tdRuntime = document.createElement("td");
+          tdRuntime.className = runtimeMs !== null ? "num" : "num muted-cell";
+          tdRuntime.textContent = runtimeMs !== null ? formatMs(runtimeMs) : "N/A";
+          tr.appendChild(tdRuntime);
+
+          const tdE2e = document.createElement("td");
+          tdE2e.className = endToEndMs !== null ? "num" : "num muted-cell";
+          tdE2e.textContent = endToEndMs !== null ? formatMs(endToEndMs) : "N/A";
+          tr.appendChild(tdE2e);
+
+          const tdEffort = document.createElement("td");
+          tdEffort.className = effort ? "num" : "num muted-cell";
+          if (effort) {
+            const effWrap = document.createElement("div");
+            effWrap.className = "instance-cell";
+            const e1 = document.createElement("span");
+            e1.className = "instance-primary";
+            e1.textContent = effort.text;
+            effWrap.appendChild(e1);
+            if (effort.sub) {
+              const e2 = document.createElement("span");
+              e2.className = "instance-sub tabular";
+              e2.textContent = effort.sub;
+              effWrap.appendChild(e2);
+            }
+            tdEffort.appendChild(effWrap);
+          } else {
+            tdEffort.textContent = "N/A";
+          }
+          tr.appendChild(tdEffort);
+
+          const tdViol = document.createElement("td");
+          tdViol.className = isFiniteNumber(row.violations) ? "num" : "num muted-cell";
+          tdViol.textContent = isFiniteNumber(row.violations) ? String(row.violations) : "N/A";
+          tr.appendChild(tdViol);
+
+          const tdSource = document.createElement("td");
+          const srcText = (typeof row.solution_source === "string" && row.solution_source.trim())
+            ? row.solution_source.trim()
+            : "none";
+          const srcTag = document.createElement("span");
+          srcTag.className = "tag";
+          srcTag.textContent = srcText;
+          tdSource.appendChild(srcTag);
+          tr.appendChild(tdSource);
+
+          comparisonTableBody.appendChild(tr);
+        }
+
+        // Build 3 offline-safe native bar charts
+        const hasBudgetCap = isFiniteNumber(data.budget_cap) && data.budget_cap > 0;
+        const costChartCard = buildBarChartCard({
+          title: "Monthly Cost",
+          unit: "USD / mo",
+          items: costItems,
+          budgetCap: hasBudgetCap ? data.budget_cap : null,
+          emptyText: "All algorithms returned null cost (e.g. INFEASIBLE).",
+          formatTick: function (v) { return formatUsd(v); }
+        });
+        comparisonCharts.appendChild(costChartCard);
+        comparisonCharts.appendChild(
+          buildBarChartCard({
+            title: "Execution Runtime",
+            unit: "ms",
+            items: runtimeItems,
+            budgetCap: null,
+            emptyText: "All algorithms returned null runtime (stopped at CSP stage).",
+            formatTick: function (v) { return v.toFixed(1) + " ms"; }
+          })
+        );
+        comparisonCharts.appendChild(
+          buildBarChartCard({
+            title: "Search Effort",
+            unit: "nodes / iters",
+            items: effortItems,
+            budgetCap: null,
+            emptyText: "No nodes explored or iterations recorded.",
+            formatTick: function (v) { return Math.round(v).toLocaleString("en-US"); }
+          })
+        );
+
+        comparisonCountTag.textContent = rows.length + (rows.length === 1 ? " algorithm" : " algorithms");
+        comparisonFeasibleTag.hidden = false;
+        comparisonFeasibleTag.textContent = feasibleCount + " feasible";
+        comparisonFeasibleTag.className = feasibleCount > 0 ? "count-tag is-ok" : "count-tag is-err";
+
+        comparisonSummary.textContent = feasibleCount > 0
+          ? feasibleCount + " of " + rows.length + " algorithms found a feasible allocation. Winner highlighted in orange."
+          : "All " + rows.length + " algorithms reported INFEASIBLE under the current constraints.";
+
+        const budgetLineMode = costChartCard.dataset.budgetLine || "none";
+        comparisonFooterLeft.textContent = "";
+        if (budgetLineMode === "shown") {
+          const key = document.createElement("span");
+          key.className = "marker-key";
+          const sw = document.createElement("span");
+          sw.className = "marker-swatch";
+          sw.setAttribute("aria-hidden", "true");
+          key.appendChild(sw);
+          key.appendChild(
+            document.createTextNode(
+              "Dashed line = budget cap (" + formatUsd(data.budget_cap) + ") · Orange bar = selected winner"
+            )
+          );
+          comparisonFooterLeft.appendChild(key);
+        } else if (budgetLineMode === "off-scale") {
+          comparisonFooterLeft.textContent =
+            "Budget cap: " + formatUsd(data.budget_cap) + " (off-scale above chart range) · Orange bar = selected winner";
+        } else {
+          comparisonFooterLeft.textContent = "Orange highlight indicates the selected winning algorithm when feasible.";
+        }
+
+        comparisonFooterRight.textContent = cspMs !== null
+          ? "CSP preprocessing: " + formatMs(cspMs)
+          : "CSP preprocessing: N/A";
+
+        comparisonEmpty.hidden = true;
+        comparisonCharts.hidden = false;
+        comparisonTableWrap.hidden = false;
+        comparisonFooter.hidden = false;
+      }
+
+      // ---------- Prolog Rules & Warnings Renderer ----------
+
+      function appendStructuredText(container, rawText) {
+        const text = String(rawText ?? "");
+        const colonIdx = text.indexOf(": ");
+        if (colonIdx > 0 && colonIdx <= 40) {
+          const prefix = text.slice(0, colonIdx);
+          if (/^[a-zA-Z0-9_.-]+$/.test(prefix)) {
+            const svcSpan = document.createElement("span");
+            svcSpan.className = "feed-svc";
+            svcSpan.textContent = prefix;
+            container.appendChild(svcSpan);
+            container.appendChild(document.createTextNode(text.slice(colonIdx + 2)));
+            return;
+          }
+        }
+        const tierMatch = text.match(/^([a-zA-Z0-9_.-]+)\s+(has the following eligible tiers:.*)$/);
+        if (tierMatch) {
+          const svcSpan = document.createElement("span");
+          svcSpan.className = "feed-svc";
+          svcSpan.textContent = tierMatch[1];
+          container.appendChild(svcSpan);
+          container.appendChild(document.createTextNode(tierMatch[2]));
+          return;
+        }
+        container.appendChild(document.createTextNode(text));
+      }
+
+      function renderPrologFeed(data) {
+        const logs = (data && Array.isArray(data.prolog_logs)) ? data.prolog_logs : [];
+        const warnings = (data && Array.isArray(data.warnings)) ? data.warnings : [];
+
+        logsCountTag.textContent = logs.length + (logs.length === 1 ? " log" : " logs");
+        warningsCountTag.textContent = warnings.length + (warnings.length === 1 ? " warning" : " warnings");
+        warningsCountTag.className = warnings.length > 0 ? "count-tag is-warn" : "count-tag";
+
+        const items = [];
+        if (state.logFilter === "all" || state.logFilter === "warnings") {
+          for (const w of warnings) {
+            items.push({ kind: "warning", label: "ADVISORY", text: w });
+          }
+        }
+        if (state.logFilter === "all" || state.logFilter === "logs") {
+          for (const l of logs) {
+            items.push({ kind: "log", label: "PROLOG", text: l });
+          }
+        }
+
+        prologFeed.textContent = "";
+
+        if (items.length === 0) {
+          prologFeed.hidden = true;
+          prologEmpty.hidden = false;
+          prologEmpty.textContent = "";
+          const strong = document.createElement("strong");
+          if (logs.length === 0 && warnings.length === 0) {
+            strong.textContent = "No reasoning trace available";
+            prologEmpty.appendChild(strong);
+            prologEmpty.appendChild(
+              document.createTextNode("SWI-Prolog returned no eligibility logs or advisory warnings for this run.")
+            );
+          } else {
+            strong.textContent = "No matching entries for current filter";
+            prologEmpty.appendChild(strong);
+            prologEmpty.appendChild(
+              document.createTextNode("Switch back to the All tab to inspect available logs and warnings.")
+            );
+          }
+          return;
+        }
+
+        for (const entry of items) {
+          const li = document.createElement("li");
+          li.className = entry.kind === "warning" ? "feed-item is-warning" : "feed-item is-log";
+
+          const badge = document.createElement("span");
+          badge.className = "feed-kind";
+          badge.textContent = entry.label;
+          li.appendChild(badge);
+
+          const body = document.createElement("div");
+          body.className = "feed-body";
+          appendStructuredText(body, entry.text);
+          li.appendChild(body);
+
+          prologFeed.appendChild(li);
+        }
+
+        prologEmpty.hidden = true;
+        prologFeed.hidden = false;
+      }
+
+      // ---------- Master Result Renderer ----------
+
+      function renderOptimizationResult(data) {
+        if (!data || typeof data !== "object") {
+          throw new Error("Optimization payload must be a JSON object.");
+        }
+        state.result = data;
+        state.lastRunBudget = isFiniteNumber(data.budget_cap) ? data.budget_cap : null;
+
+        renderKpis(data);
+        renderAllocations(data);
+        renderComparison(data);
+        renderPrologFeed(data);
+
+        const status = normalizeStatus(data.status, data.feasible);
+        const tone = statusTone(status);
+        workspaceStateMeta.className = "page-meta";
+        workspaceStateMeta.textContent = "STATE: " + status;
+
+        if (status === "INFEASIBLE" || data.feasible === false) {
+          const reason = data.termination_reason || "csp_proven_infeasible";
+          const capText = isFiniteNumber(data.budget_cap) ? " under " + formatUsd(data.budget_cap) + " cap" : "";
+          showAlert(
+            "Optimization returned INFEASIBLE (" + reason + ")" + capText + ". Raise the budget cap and re-run, or inspect Prolog logs and warnings below.",
+            "warn"
+          );
+        } else if (tone === "is-ok") {
+          const totalText = isFiniteNumber(data.total_monthly_cost)
+            ? formatCentsAsUsd(data.total_monthly_cost) + "/mo"
+            : (isFiniteNumber(data.total_cost) ? formatUsd(data.total_cost) + "/mo" : "N/A");
+          const algoText = (data.best_algorithm && data.best_algorithm !== "None") ? data.best_algorithm : "selected solver";
+          showAlert("Optimization complete (" + status + ") via " + algoText + " — " + totalText + ".", "ok");
+        } else {
+          showAlert("Optimization status: " + status + ".", "info");
+        }
+      }
+
+      // ---------- CSV Validation & Workload Table ----------
+
+      function validateBudget(rawValue) {
+        const trimmed = String(rawValue ?? "").trim();
+        if (!trimmed) {
+          throw new Error("Budget cap is required.");
+        }
+        if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
+          throw new Error("Budget must be a positive number with at most 2 decimal places.");
+        }
+        const value = Number(trimmed);
+        if (!Number.isFinite(value) || value <= 0) {
+          throw new Error("Budget must be greater than USD 0.00.");
+        }
+        return value;
+      }
+
+      function parseStrictNumber(raw, label) {
+        if (raw === "") {
+          throw new Error(label + " cannot be empty.");
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num)) {
+          throw new Error(label + " must be a valid finite number.");
+        }
+        return num;
+      }
+
+      // RFC-4180 compatible CSV parser (UTF-8 BOM, quoted fields, escaped quotes, CRLF/LF/CR)
+      function parseCsvRows(text) {
+        const clean = text.replace(/^\uFEFF/, "");
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(field.trim());
+              field = "";
+            } else if (ch === "\n") {
+              row.push(field.trim());
+              field = "";
+              if (row.some(function (c) { return c !== ""; })) rows.push(row);
+              row = [];
+            } else if (ch === "\r") {
+              if (next === "\n") i++;
+              row.push(field.trim());
+              field = "";
+              if (row.some(function (c) { return c !== ""; })) rows.push(row);
+              row = [];
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (inQuotes) {
+          throw new Error("Malformed CSV: unclosed double quote detected.");
+        }
+
+        row.push(field.trim());
+        if (row.some(function (c) { return c !== ""; })) rows.push(row);
+        return rows;
+      }
+
+      function parseAndValidateCsv(text) {
+        const rows = parseCsvRows(text);
+        if (rows.length < 2) {
+          throw new Error("CSV must include a header row and at least one workload row.");
+        }
+
+        const headers = rows[0].map(function (h) { return h.toLowerCase(); });
+        const headerSet = new Set(headers);
+        if (headerSet.size !== headers.length) {
+          throw new Error("CSV contains duplicate column headers.");
+        }
+
+        for (const req of REQUIRED_HEADERS) {
+          if (!headerSet.has(req)) {
+            throw new Error("Missing required CSV column: " + req);
+          }
+        }
+
+        const idx = Object.fromEntries(headers.map(function (h, i) { return [h, i]; }));
+        const seenNames = new Set();
+        const services = [];
+        let expandedCount = 0;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          if (cols.length !== headers.length) {
+            throw new Error("Row " + (r + 1) + " has " + cols.length + " columns; expected " + headers.length + ".");
+          }
+
+          const name = cols[idx.service_name];
+          if (!name) {
+            throw new Error("Row " + (r + 1) + ": service_name cannot be empty.");
+          }
+          if (seenNames.has(name)) {
+            throw new Error("Duplicate service_name detected: " + name);
+          }
+          seenNames.add(name);
+
+          const type = cols[idx.type].toLowerCase();
+          if (!VALID_TYPES.has(type)) {
+            throw new Error("Row " + (r + 1) + ": invalid type '" + type + "'.");
+          }
+
+          const traffic = cols[idx.traffic].toLowerCase();
+          if (!VALID_TRAFFIC.has(traffic)) {
+            throw new Error("Row " + (r + 1) + ": invalid traffic '" + traffic + "'.");
+          }
+
+          const uptime = cols[idx.uptime].toLowerCase();
+          if (!VALID_UPTIME.has(uptime)) {
+            throw new Error("Row " + (r + 1) + ": invalid uptime '" + uptime + "'.");
+          }
+
+          const backupRaw = cols[idx.needs_backup].toLowerCase();
+          if (backupRaw !== "true" && backupRaw !== "false") {
+            throw new Error("Row " + (r + 1) + ": needs_backup must be true or false.");
+          }
+          const needsBackup = backupRaw === "true";
+
+          const cpu = parseStrictNumber(cols[idx.required_cpu], "Row " + (r + 1) + " required_cpu");
+          if (!Number.isInteger(cpu) || cpu <= 0) {
+            throw new Error("Row " + (r + 1) + ": required_cpu must be a positive integer.");
+          }
+
+          const ram = parseStrictNumber(cols[idx.required_ram], "Row " + (r + 1) + " required_ram");
+          if (ram <= 0) {
+            throw new Error("Row " + (r + 1) + ": required_ram must be greater than 0.");
+          }
+
+          const util = parseStrictNumber(cols[idx.avg_cpu_utilization], "Row " + (r + 1) + " avg_cpu_utilization");
+          if (util < 0 || util > 100) {
+            throw new Error("Row " + (r + 1) + ": avg_cpu_utilization must be between 0 and 100.");
+          }
+
+          const idle = parseStrictNumber(cols[idx.idle_hours_per_day], "Row " + (r + 1) + " idle_hours_per_day");
+          if (idle < 0 || idle > 24) {
+            throw new Error("Row " + (r + 1) + ": idle_hours_per_day must be between 0 and 24.");
+          }
+
+          expandedCount += needsBackup ? 2 : 1;
+          services.push({
+            service_name: name,
+            type: type,
+            required_cpu: cpu,
+            required_ram: ram,
+            traffic: traffic,
+            uptime: uptime,
+            needs_backup: needsBackup,
+            avg_cpu_utilization: util,
+            idle_hours_per_day: idle
+          });
+        }
+
+        if (expandedCount > MAX_EXPANDED_VARIABLES) {
+          throw new Error(
+            "Total expanded workloads (primary + replicas) is " +
+              expandedCount +
+              ", exceeding the limit of " +
+              MAX_EXPANDED_VARIABLES +
+              "."
+          );
+        }
+
+        return { services: services, expandedCount: expandedCount };
+      }
+
+      function renderServicesTable(services, sourceLabel) {
+        servicesTableBody.textContent = "";
+        let expanded = 0;
+
+        for (const svc of services) {
+          expanded += svc.needs_backup ? 2 : 1;
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.className = "svc-name";
+          tdName.textContent = svc.service_name;
+          tr.appendChild(tdName);
+
+          const tdType = document.createElement("td");
+          const typeTag = document.createElement("span");
+          typeTag.className = "tag";
+          typeTag.textContent = svc.type;
+          tdType.appendChild(typeTag);
+          tr.appendChild(tdType);
+
+          const tdCpu = document.createElement("td");
+          tdCpu.className = "num";
+          tdCpu.textContent = String(svc.required_cpu);
+          tr.appendChild(tdCpu);
+
+          const tdRam = document.createElement("td");
+          tdRam.className = "num";
+          tdRam.textContent = String(svc.required_ram);
+          tr.appendChild(tdRam);
+
+          const tdTraffic = document.createElement("td");
+          tdTraffic.textContent = svc.traffic;
+          tr.appendChild(tdTraffic);
+
+          const tdUptime = document.createElement("td");
+          const uptimeTag = document.createElement("span");
+          uptimeTag.className = svc.uptime === "critical" ? "tag tag-critical" : "tag";
+          uptimeTag.textContent = svc.uptime;
+          tdUptime.appendChild(uptimeTag);
+          tr.appendChild(tdUptime);
+
+          const tdBackup = document.createElement("td");
+          tdBackup.className = "tabular";
+          tdBackup.textContent = svc.needs_backup ? "true" : "false";
+          tr.appendChild(tdBackup);
+
+          const tdUtil = document.createElement("td");
+          tdUtil.className = "num";
+          tdUtil.textContent = String(svc.avg_cpu_utilization) + "%";
+          tr.appendChild(tdUtil);
+
+          const tdIdle = document.createElement("td");
+          tdIdle.className = "num";
+          tdIdle.textContent = String(svc.idle_hours_per_day);
+          tr.appendChild(tdIdle);
+
+          servicesTableBody.appendChild(tr);
+        }
+
+        servicesSummary.textContent = sourceLabel || "Validated inventory ready for optimization.";
+        servicesCountTag.textContent = services.length + " base · " + expanded + " expanded";
+        servicesEmpty.hidden = true;
+        servicesTableWrap.hidden = false;
+        if (!state.result) {
+          workspaceStateMeta.className = "page-meta";
+          workspaceStateMeta.textContent = "STATE: READY · " + services.length + " SERVICES";
+        }
+      }
+
+      // ---------- Live API Actions (GET /demo & POST /optimize) ----------
+
+      async function loadDemoData() {
+        if (state.busy) return;
+        clearAlert();
+
+        let budget;
+        try {
+          const rawBudget = String(budgetInput.value ?? "").trim();
+          budget = rawBudget ? validateBudget(rawBudget) : 500.0;
+          if (!rawBudget) budgetInput.value = "500.00";
+        } catch (err) {
+          showAlert(err.message || "Invalid budget value.", "error");
+          return;
+        }
+
+        setBusy(true, demoBtn);
+        try {
+          const url = "/demo?budget=" + encodeURIComponent(budget.toFixed(2));
+          const res = await fetchWithTimeout(url, { method: "GET" }, 20000);
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          csvInput.value = "";
+          state.source = "demo";
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services;
+            fileNameEl.textContent = "demo (bundled workloads)";
+            fileMeta.hidden = false;
+            renderServicesTable(state.services, "Bundled demo inventory loaded from GET /demo.");
+          }
+
+          renderOptimizationResult(data);
+        } catch (err) {
+          showAlert(err.message || "Failed to load demo data from backend.", "error");
+        } finally {
+          setBusy(false, null);
+        }
+      }
+
+      async function runOptimization() {
+        if (state.busy) return;
+        clearAlert();
+
+        let budget;
+        try {
+          budget = validateBudget(budgetInput.value);
+          if (state.services.length === 0) {
+            throw new Error("Please upload a valid CSV workload file or click Use Demo Data first.");
+          }
+        } catch (err) {
+          showAlert(err.message || "Invalid input.", "error");
+          return;
+        }
+
+        setBusy(true, optimizeBtn);
+        try {
+          const res = await fetchWithTimeout(
+            "/optimize",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                budget: budget,
+                services: state.services
+              })
+            },
+            25000
+          );
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          if (Array.isArray(data.services) && data.services.length > 0 && state.services.length === 0) {
+            state.services = data.services;
+            renderServicesTable(state.services, "Workload inventory returned by POST /optimize.");
+          }
+
+          renderOptimizationResult(data);
+        } catch (err) {
+          showAlert(err.message || "Optimization request failed.", "error");
+        } finally {
+          setBusy(false, null);
+        }
+      }
+
+      // ---------- Event Listeners ----------
+
+      function handleCsvFile(file) {
+        clearAlert();
+        resetResultPanels();
+        if (!file) {
+          clearStaleWorkloadAndResults(false);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (loadEvent) {
+          try {
+            const content = String(loadEvent.target.result || "");
+            const parsed = parseAndValidateCsv(content);
+            state.services = parsed.services;
+            state.source = "csv";
+            fileNameEl.textContent = file.name;
+            fileMeta.hidden = false;
+            renderServicesTable(state.services, "Validated CSV inventory ready for optimization.");
+            showAlert(
+              "Validated " +
+                file.name +
+                " (" +
+                parsed.services.length +
+                " base services, " +
+                parsed.expandedCount +
+                " expanded variables). Click Run Optimization to execute.",
+              "info"
+            );
+          } catch (err) {
+            clearStaleWorkloadAndResults(true);
+            showAlert(err.message || "Unable to parse CSV file.", "error");
+          }
+        };
+        reader.onerror = function () {
+          clearStaleWorkloadAndResults(true);
+          showAlert("Failed to read the selected CSV file.", "error");
+        };
+        reader.readAsText(file);
+      }
+
+      csvInput.addEventListener("change", function (event) {
+        const file = event.target.files && event.target.files[0];
+        handleCsvFile(file);
+      });
+
+      clearFileBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        clearAlert();
+        clearStaleWorkloadAndResults(true);
+      });
+
+      budgetInput.addEventListener("input", function () {
+        if (state.result && isFiniteNumber(state.lastRunBudget)) {
+          const current = Number(String(budgetInput.value ?? "").trim());
+          if (!Number.isFinite(current) || Math.abs(current - state.lastRunBudget) > 0.001) {
+            workspaceStateMeta.className = "page-meta is-stale";
+            workspaceStateMeta.textContent = "BUDGET CHANGED · RE-RUN";
+          } else {
+            workspaceStateMeta.className = "page-meta";
+            workspaceStateMeta.textContent = "STATE: " + normalizeStatus(state.result.status, state.result.feasible);
+          }
+        }
+      });
+
+      budgetInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !state.busy) {
+          event.preventDefault();
+          runOptimization();
+        }
+      });
+
+      ["dragenter", "dragover"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (event) {
+          event.preventDefault();
+          if (!state.busy) dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (event) {
+          event.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (event) {
+        if (state.busy) return;
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) {
+          handleCsvFile(files[0]);
+        }
+      });
+
+      filterTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          const targetFilter = tab.getAttribute("data-filter") || "all";
+          state.logFilter = targetFilter;
+          filterTabs.forEach(function (btn) {
+            const active = btn === tab;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderPrologFeed(state.result);
+        });
+      });
+
+      healthBadge.addEventListener("click", checkHealth);
+      demoBtn.addEventListener("click", loadDemoData);
+      optimizeBtn.addEventListener("click", runOptimization);
+
+      // Public API for console verification
+      window.CloudOptima = {
+        checkHealth: checkHealth,
+        loadDemo: loadDemoData,
+        runOptimization: runOptimization,
+        renderOptimizationResult: renderOptimizationResult,
+        resetResultPanels: resetResultPanels,
+        formatCentsAsUsd: formatCentsAsUsd,
+        formatUsd: formatUsd,
+        getState: function () {
+          return {
+            source: state.source,
+            servicesCount: state.services.length,
+            hasResult: Boolean(state.result),
+            logFilter: state.logFilter
+          };
+        }
+      };
+
+      // Boot live health check
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>
