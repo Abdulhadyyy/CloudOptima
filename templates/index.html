@@ -1420,7 +1420,7 @@
         <div class="panel-header">
           <div class="panel-title-group">
             <h2 class="panel-title">Allocation Plan</h2>
-            <p class="panel-sub" id="allocationsSummary">Instance assignments, effective monthly cost (USD), sharing links, and backup replicas.</p>
+            <p class="panel-sub" id="allocationsSummary">Server assignments, effective monthly cost (USD), sharing links, and backup replicas.</p>
           </div>
           <div class="panel-actions">
             <span class="count-tag" id="allocationsCountTag">0 allocations</span>
@@ -1430,7 +1430,7 @@
 
         <div class="empty-state" id="allocationsEmpty">
           <strong>No allocation results yet</strong>
-          Click <strong>Use Demo Data</strong> or upload a CSV and run optimization to view instance assignments and cost breakdown.
+          Click <strong>Use Demo Data</strong> or upload a CSV and run optimization to view server assignments and cost breakdown.
         </div>
 
         <div class="table-wrap" id="allocationsTableWrap" hidden>
@@ -1438,9 +1438,9 @@
             <thead>
               <tr>
                 <th>Service</th>
-                <th>Provider / Instance</th>
+                <th>Provider / Server ID</th>
                 <th>Tier</th>
-                <th>Specs / Region</th>
+                <th>Type / Region</th>
                 <th>Sharing / Replica</th>
                 <th class="num">Effective Cost / mo</th>
               </tr>
@@ -1885,7 +1885,7 @@
         kpiAlgoSub.className = "kpi-sub";
 
         // Allocations
-        allocationsSummary.textContent = "Instance assignments, effective monthly cost (USD), sharing links, and backup replicas.";
+        allocationsSummary.textContent = "Server assignments, effective monthly cost (USD), sharing links, and backup replicas.";
         allocationsCountTag.textContent = "0 allocations";
         allocationsCountTag.className = "count-tag";
         allocationsTotalTag.hidden = true;
@@ -1903,7 +1903,7 @@
         demoStrong.textContent = "Use Demo Data";
         allocationsEmpty.appendChild(demoStrong);
         allocationsEmpty.appendChild(
-          document.createTextNode(" or upload a CSV and run optimization to view instance assignments and cost breakdown.")
+          document.createTextNode(" or upload a CSV and run optimization to view server assignments and cost breakdown.")
         );
         allocationsEmpty.hidden = false;
 
@@ -2129,20 +2129,21 @@
           tdSvc.textContent = String(item.service_name || item.service || item.workload || "—");
           tr.appendChild(tdSvc);
 
+          // Provider / Server ID (maps backend server_id cleanly)
           const tdInst = document.createElement("td");
           const instWrap = document.createElement("div");
           instWrap.className = "instance-cell";
-          const instanceId = item.instance_type || item.instance_name || item.instance || item.sku || "—";
+          const serverId = item.server_id || item.instance_type || item.instance_name || item.instance || item.sku || "—";
           const primarySpan = document.createElement("span");
           primarySpan.className = "instance-primary";
-          primarySpan.textContent = String(instanceId);
+          primarySpan.textContent = String(serverId);
           instWrap.appendChild(primarySpan);
-          if (item.provider || item.instance_id) {
+          if (item.provider || (item.instance_id && item.instance_id !== serverId)) {
             const subSpan = document.createElement("span");
             subSpan.className = "instance-sub";
             const parts = [];
             if (item.provider) parts.push(String(item.provider));
-            if (item.instance_id && item.instance_id !== instanceId) parts.push(String(item.instance_id));
+            if (item.instance_id && item.instance_id !== serverId) parts.push(String(item.instance_id));
             subSpan.textContent = parts.join(" · ");
             instWrap.appendChild(subSpan);
           }
@@ -2160,32 +2161,39 @@
           tdTier.appendChild(tierTag);
           tr.appendChild(tdTier);
 
-          const tdSpecs = document.createElement("td");
+          // Type / Region (shows region + workload type; also supports cpu/ram if provided)
+          const tdMeta = document.createElement("td");
           const specParts = [];
           const cpu = item.cpu ?? item.vcpu ?? item.vcpus ?? item.instance_cpu;
           const ram = item.ram ?? item.ram_gb ?? item.memory_gb ?? item.instance_ram;
           if (isFiniteNumber(cpu)) specParts.push(cpu + " vCPU");
           if (isFiniteNumber(ram)) specParts.push(ram + " GB");
           const specText = specParts.join(" / ");
+          const typeText = item.type ? String(item.type) : "";
           const regionText = item.region ? String(item.region) : "";
-          if (specText || regionText) {
-            const specWrap = document.createElement("div");
-            specWrap.className = "instance-cell";
-            const s1 = document.createElement("span");
-            s1.className = "instance-primary";
-            s1.textContent = specText || regionText;
-            specWrap.appendChild(s1);
-            if (specText && regionText) {
-              const s2 = document.createElement("span");
-              s2.className = "instance-sub";
-              s2.textContent = regionText;
-              specWrap.appendChild(s2);
+          const primaryMeta = specText || regionText || typeText;
+          const secondaryMeta = specText
+            ? [typeText, regionText].filter(Boolean).join(" · ")
+            : (regionText && typeText ? typeText : "");
+
+          if (primaryMeta) {
+            const metaWrap = document.createElement("div");
+            metaWrap.className = "instance-cell";
+            const m1 = document.createElement("span");
+            m1.className = "instance-primary";
+            m1.textContent = primaryMeta;
+            metaWrap.appendChild(m1);
+            if (secondaryMeta) {
+              const m2 = document.createElement("span");
+              m2.className = "instance-sub";
+              m2.textContent = secondaryMeta;
+              metaWrap.appendChild(m2);
             }
-            tdSpecs.appendChild(specWrap);
+            tdMeta.appendChild(metaWrap);
           } else {
-            tdSpecs.textContent = "—";
+            tdMeta.textContent = "—";
           }
-          tr.appendChild(tdSpecs);
+          tr.appendChild(tdMeta);
 
           const tdLinks = document.createElement("td");
           tdLinks.className = "wrap-cell";
@@ -2310,6 +2318,7 @@
       function buildBarChartCard(config) {
         const card = document.createElement("div");
         card.className = "chart-card";
+        card.dataset.budgetLine = "none";
 
         const head = document.createElement("div");
         head.className = "chart-head";
@@ -2348,8 +2357,10 @@
           if (config.budgetCap <= maxData * 2.2) {
             scaleMax = Math.max(maxData, config.budgetCap) * 1.12;
             showBudgetLine = true;
+            card.dataset.budgetLine = "shown";
           } else {
             budgetOffScale = true;
+            card.dataset.budgetLine = "off-scale";
           }
         }
 
@@ -2590,16 +2601,15 @@
 
         // Build 3 offline-safe native bar charts
         const hasBudgetCap = isFiniteNumber(data.budget_cap) && data.budget_cap > 0;
-        comparisonCharts.appendChild(
-          buildBarChartCard({
-            title: "Monthly Cost",
-            unit: "USD / mo",
-            items: costItems,
-            budgetCap: hasBudgetCap ? data.budget_cap : null,
-            emptyText: "All algorithms returned null cost (e.g. INFEASIBLE).",
-            formatTick: function (v) { return formatUsd(v); }
-          })
-        );
+        const costChartCard = buildBarChartCard({
+          title: "Monthly Cost",
+          unit: "USD / mo",
+          items: costItems,
+          budgetCap: hasBudgetCap ? data.budget_cap : null,
+          emptyText: "All algorithms returned null cost (e.g. INFEASIBLE).",
+          formatTick: function (v) { return formatUsd(v); }
+        });
+        comparisonCharts.appendChild(costChartCard);
         comparisonCharts.appendChild(
           buildBarChartCard({
             title: "Execution Runtime",
@@ -2630,16 +2640,24 @@
           ? feasibleCount + " of " + rows.length + " algorithms found a feasible allocation. Winner highlighted in orange."
           : "All " + rows.length + " algorithms reported INFEASIBLE under the current constraints.";
 
+        const budgetLineMode = costChartCard.dataset.budgetLine || "none";
         comparisonFooterLeft.textContent = "";
-        if (hasBudgetCap && costItems.some(function (it) { return isFiniteNumber(it.value); })) {
+        if (budgetLineMode === "shown") {
           const key = document.createElement("span");
           key.className = "marker-key";
           const sw = document.createElement("span");
           sw.className = "marker-swatch";
           sw.setAttribute("aria-hidden", "true");
           key.appendChild(sw);
-          key.appendChild(document.createTextNode("Dashed line = budget cap (" + formatUsd(data.budget_cap) + ") · Orange bar = selected winner"));
+          key.appendChild(
+            document.createTextNode(
+              "Dashed line = budget cap (" + formatUsd(data.budget_cap) + ") · Orange bar = selected winner"
+            )
+          );
           comparisonFooterLeft.appendChild(key);
+        } else if (budgetLineMode === "off-scale") {
+          comparisonFooterLeft.textContent =
+            "Budget cap: " + formatUsd(data.budget_cap) + " (off-scale above chart range) · Orange bar = selected winner";
         } else {
           comparisonFooterLeft.textContent = "Orange highlight indicates the selected winning algorithm when feasible.";
         }
