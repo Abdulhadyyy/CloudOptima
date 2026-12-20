@@ -1,0 +1,16 @@
+server_id,provider,tier,region,cpu_cores,ram_gb,monthly_cost_usd
+ded-m5x-use,AWS,dedicated,us-east,4,16,140.16
+ded-m5x-euw,AWS,dedicated,eu-west,4,16,156.22
+ded-m5x-aps,AWS,dedicated,ap-south,4,16,147.46
+ded-m52x-use,AWS,dedicated,us-east,8,32,280.32
+ded-m52x-euw,AWS,dedicated,eu-west,8,32,312.44
+spot-m5x-use,AWS,spot,us-east,4,16,49.06
+spot-m5x-euw,AWS,spot,eu-west,4,16,54.68
+spot-m5x-aps,AWS,spot,ap-south,4,16,51.61
+spot-m52x-use,AWS,spot,us-east,8,32,98.11
+gp-t3m-use,AWS,general_purpose,us-east,2,4,30.37
+gp-t3m-euw,AWS,general_purpose,eu-west,2,4,33.29
+gp-t3m-aps,AWS,general_purpose,ap-south,2,4,32.70
+mem-r5x-use,AWS,memory_optimized,us-east,4,32,183.96
+mem-r5x-euw,AWS,memory_optimized,eu-west,4,32,205.86
+mem-r5x-aps,AWS,memory_optimized,ap-south,4,32,189.80
