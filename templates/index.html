@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudOptima — FinOps Allocation Console</title>
+  <style>
+    :root {
+      --bg-canvas: #f8f8f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f4f6;
+      --bg-hover: #fafafa;
+      --border: #e2e4e8;
+      --border-strong: #c8cdd4;
+      --ink: #222222;
+      --ink-secondary: #525860;
+      --ink-muted: #737373;
+      --accent: #ff6633;
+      --accent-hover: #e55422;
+      --accent-soft: #fff3ee;
+      --accent-border: #ffd0bf;
+      --ok: #15803d;
+      --warn-dot: #d97706;
+      --warn-bg: #fefce8;
+      --warn-border: #fde68a;
+      --warn-ink: #854d0e;
+      --err-dot: #dc2626;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-ink: #991b1b;
+      --radius: 4px;
+      --radius-md: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .crumb-sep {
+      color: var(--border-strong);
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .crumb-page {
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--warn-dot);
+    }
+
+    .dot-ok { background: var(--ok); }
+    .dot-err { background: var(--err-dot); }
+    .dot-warn { background: var(--warn-dot); }
+
+    /* Shell Layout: Sidebar + Main Workspace */
+    .shell {
+      display: grid;
+      grid-template-columns: 312px minmax(0, 1fr);
+      min-height: calc(100vh - 52px);
+    }
+
+    /* Left Control Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-section + .sidebar-section {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .sidebar-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* File Dropzone */
+    .dropzone {
+      position: relative;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone input[type="file"]:disabled {
+      cursor: not-allowed;
+    }
+
+    .dropzone-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+    }
+
+    .file-meta-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .file-clear-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .file-clear-btn:hover {
+      color: var(--err-dot);
+    }
+
+    /* Budget Input with USD Prefix */
+    .input-prefix-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      overflow: hidden;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .input-prefix-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 102, 51, 0.18);
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .input-prefix-wrap input[type="number"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-canvas);
+      border-color: #9ca3af;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-secondary .spinner {
+      border-color: rgba(34, 34, 34, 0.2);
+      border-top-color: var(--ink);
+    }
+
+    .btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Schema Cheat List */
+    .schema-list {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      list-style: none;
+    }
+
+    .schema-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .schema-note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Main Workspace */
+    .main {
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .page-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Alert Strip */
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      border-left-width: 3px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      border-left-color: var(--err-dot);
+      color: var(--err-ink);
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      border-left-color: var(--accent);
+      color: #7c2d12;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left-color: var(--warn-dot);
+      color: var(--warn-ink);
+    }
+
+    /* Unified Divided KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Flat Panels */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .panel-title-group {
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .count-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #eef0f3;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody td.svc-name {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .tag-critical {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #c2410c;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    /* Commit 2 & 3 Scaffold Grid */
+    .scaffold-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .scaffold-body {
+      padding: 18px 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .scaffold-body code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 4px;
+      color: var(--ink-secondary);
+    }
+
+    .stage-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      background: var(--bg-canvas);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .scaffold-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        padding: 0 12px;
+      }
+
+      .crumb-sep, .crumb-page {
+        display: none;
+      }
+
+      .status-chip {
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+
+      .main {
+        padding: 16px 12px 28px;
+      }
+
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Slim Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="4" rx="1" fill="#ff6633" />
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#222222" />
+        <rect x="2" y="16" width="9" height="4" rx="1" fill="#222222" />
+        <rect x="13" y="16" width="9" height="4" rx="1" fill="#ff6633" />
+      </svg>
+      <span class="brand-name">CloudOptima</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-page">FinOps Allocation Console</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="status-chip" id="catalogModeBadge">Catalog: Static Local</span>
+      <span class="status-chip" id="healthBadge">
+        <span class="dot dot-warn" id="healthDot" aria-hidden="true"></span>
+        <span id="healthText">API: Pending Wire</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar" aria-label="Configuration Sidebar">
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Input Configuration</h2>
+        <p class="sidebar-desc">
+          Upload a service inventory CSV or load demo workloads, then specify a monthly USD budget cap.
+        </p>
+
+        <div class="field">
+          <label for="csvInput">Workloads CSV</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="csvInput" accept=".csv,text/csv" aria-label="Upload workloads CSV file" />
+            <div class="dropzone-title">Drop CSV or click to browse</div>
+            <div class="dropzone-sub">RFC-4180 · UTF-8 · Max 10 expanded variables</div>
+          </div>
+          <div class="file-meta" id="fileMeta" hidden>
+            <span class="file-meta-name" id="fileName"></span>
+            <button type="button" class="file-clear-btn" id="clearFileBtn" title="Remove file" aria-label="Remove selected CSV">Clear</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="budgetInput">Monthly Budget Cap</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">USD</span>
+            <input
+              type="number"
+              id="budgetInput"
+              value="500.00"
+              min="0.01"
+              step="0.01"
+              placeholder="500.00"
+            />
+          </div>
+          <div class="field-hint">Positive amount, up to 2 decimal places.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Actions</h2>
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="optimizeBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Run Optimization</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="demoBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Use Demo Data</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-eyebrow">Required CSV Columns</h2>
+        <ul class="schema-list">
+          <li>service_name</li>
+          <li>type (database|api|etl_batch|frontend)</li>
+          <li>required_cpu (int > 0)</li>
+          <li>required_ram (GB > 0)</li>
+          <li>traffic (high|medium|low)</li>
+          <li>uptime (critical|standard|flexible)</li>
+          <li>needs_backup (true|false)</li>
+          <li>avg_cpu_utilization (0–100)</li>
+          <li>idle_hours_per_day (0–24)</li>
+        </ul>
+        <p class="schema-note">
+          Rows with <strong>needs_backup=true</strong> expand into 2 variables (primary + replica).
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Resource Allocation Workspace</h1>
+          <p class="page-subtitle">SWI-Prolog constraint eligibility, CSP preprocessing, and search-based cloud cost optimization.</p>
+        </div>
+        <span class="page-meta" id="workspaceStateMeta">STATE: IDLE · COMMIT 1 UI</span>
+      </div>
+
+      <!-- Inline Alert Strip -->
+      <div id="alertBanner" class="alert" role="alert"></div>
+
+      <!-- Unified Divided KPI Strip (Commit 2 populates live values) -->
+      <section class="kpi-strip" id="kpiStrip" aria-label="Optimization Summary Metrics">
+        <div class="kpi-cell">
+          <div class="kpi-label">Total Monthly Cost</div>
+          <div class="kpi-value" id="kpiCost">—</div>
+          <div class="kpi-sub" id="kpiCostSub">Awaiting optimization run</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Estimated Savings</div>
+          <div class="kpi-value" id="kpiSavings">—</div>
+          <div class="kpi-sub" id="kpiSavingsSub">vs. naive baseline</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Status & Violations</div>
+          <div class="kpi-value" id="kpiStatus">—</div>
+          <div class="kpi-sub" id="kpiStatusSub">No active result</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Selected Algorithm</div>
+          <div class="kpi-value" id="kpiAlgo">—</div>
+          <div class="kpi-sub" id="kpiAlgoSub">A* · Greedy · Hill Climbing</div>
+        </div>
+      </section>
+
+      <!-- Loaded Workloads Table -->
+      <section class="panel" id="servicesPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Workload Inventory</h2>
+            <p class="panel-sub" id="servicesSummary">Upload a CSV file from the left rail to preview and validate workloads.</p>
+          </div>
+          <span class="count-tag" id="servicesCountTag">0 base · 0 expanded</span>
+        </div>
+
+        <div class="empty-state" id="servicesEmpty">
+          <strong>No workloads loaded</strong>
+          Select a CSV file in the sidebar (for example <code>data/sample_services.csv</code>) to inspect services before running optimization.
+        </div>
+
+        <div class="table-wrap" id="servicesTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Type</th>
+                <th class="num">CPU</th>
+                <th class="num">RAM (GB)</th>
+                <th>Traffic</th>
+                <th>Uptime</th>
+                <th>Backup</th>
+                <th class="num">Avg CPU %</th>
+                <th class="num">Idle hrs/day</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Commit 2 & 3 Scaffold Sections -->
+      <div class="scaffold-grid" id="resultsRegion">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Allocation Plan</h2>
+              <p class="panel-sub">Instance assignments, effective cost, sharing & replicas</p>
+            </div>
+            <span class="stage-pill">Commit 2</span>
+          </div>
+          <div class="scaffold-body">
+            Will render <code>allocations[]</code> with integer-cents to USD conversion (<code>effective_cost / 100</code>), <code>shared_with</code> links, <code>replica_of</code> markers, and safe <code>N/A</code> empty states for <code>INFEASIBLE</code> results.
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Prolog Rules & Advisory Warnings</h2>
+              <p class="panel-sub">Inference logs from SWI-Prolog and idle-shutdown advisories</p>
+            </div>
+            <span class="stage-pill">Commit 2</span>
+          </div>
+          <div class="scaffold-body">
+            Will display <code>prolog_logs[]</code> and <code>warnings[]</code> even when solver status is <code>INFEASIBLE</code>, so eligibility rules and over-provisioning advisories remain inspectable.
+          </div>
+        </section>
+
+        <section class="panel" style="grid-column: 1 / -1;">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
+              <p class="panel-sub">Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing</p>
+            </div>
+            <span class="stage-pill">Commit 3</span>
+          </div>
+          <div class="scaffold-body">
+            Reserved for the live <code>GET /health</code>, <code>GET /demo</code>, and <code>POST /optimize</code> integration plus Chart.js comparison views (properly destroyed and rebuilt on every run, with graceful fallback if offline).
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span>CloudOptima · Air University Karachi (BS Data Science)</span>
+        <span>Offline-Safe Static Catalog Edition · RFC-001 v1.1</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const REQUIRED_HEADERS = [
+        "service_name",
+        "type",
+        "required_cpu",
+        "required_ram",
+        "traffic",
+        "uptime",
+        "needs_backup",
+        "avg_cpu_utilization",
+        "idle_hours_per_day"
+      ];
+      const VALID_TYPES = new Set(["database", "api", "etl_batch", "frontend"]);
+      const VALID_TRAFFIC = new Set(["high", "medium", "low"]);
+      const VALID_UPTIME = new Set(["critical", "standard", "flexible"]);
+      const MAX_EXPANDED_VARIABLES = 10;
+
+      const state = {
+        services: [],
+        busy: false
+      };
+
+      const csvInput = document.getElementById("csvInput");
+      const dropzone = document.getElementById("dropzone");
+      const fileMeta = document.getElementById("fileMeta");
+      const fileNameEl = document.getElementById("fileName");
+      const clearFileBtn = document.getElementById("clearFileBtn");
+      const budgetInput = document.getElementById("budgetInput");
+      const demoBtn = document.getElementById("demoBtn");
+      const optimizeBtn = document.getElementById("optimizeBtn");
+      const alertBanner = document.getElementById("alertBanner");
+      const servicesSummary = document.getElementById("servicesSummary");
+      const servicesCountTag = document.getElementById("servicesCountTag");
+      const servicesEmpty = document.getElementById("servicesEmpty");
+      const servicesTableWrap = document.getElementById("servicesTableWrap");
+      const servicesTableBody = document.getElementById("servicesTableBody");
+      const workspaceStateMeta = document.getElementById("workspaceStateMeta");
+
+      function showAlert(message, kind) {
+        alertBanner.textContent = message;
+        let cls = "alert show ";
+        if (kind === "info") cls += "alert-info";
+        else if (kind === "warn") cls += "alert-warn";
+        else cls += "alert-error";
+        alertBanner.className = cls;
+      }
+
+      function clearAlert() {
+        alertBanner.textContent = "";
+        alertBanner.className = "alert";
+      }
+
+      function setBusy(isBusy, activeBtn) {
+        state.busy = isBusy;
+        demoBtn.disabled = isBusy;
+        optimizeBtn.disabled = isBusy;
+        csvInput.disabled = isBusy;
+        budgetInput.disabled = isBusy;
+        clearFileBtn.disabled = isBusy;
+        demoBtn.classList.remove("loading");
+        optimizeBtn.classList.remove("loading");
+        if (isBusy && activeBtn) {
+          activeBtn.classList.add("loading");
+        }
+      }
+
+      function clearStaleResults(resetFileInput) {
+        state.services = [];
+        servicesTableBody.textContent = "";
+        servicesTableWrap.hidden = true;
+        servicesEmpty.hidden = false;
+        servicesSummary.textContent = "Upload a CSV file from the left rail to preview and validate workloads.";
+        servicesCountTag.textContent = "0 base · 0 expanded";
+        fileMeta.hidden = true;
+        fileNameEl.textContent = "";
+        workspaceStateMeta.textContent = "STATE: IDLE · COMMIT 1 UI";
+        if (resetFileInput) {
+          csvInput.value = "";
+        }
+      }
+
+      function validateBudget(rawValue) {
+        const trimmed = String(rawValue ?? "").trim();
+        if (!trimmed) {
+          throw new Error("Budget cap is required.");
+        }
+        if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
+          throw new Error("Budget must be a positive number with at most 2 decimal places.");
+        }
+        const value = Number(trimmed);
+        if (!Number.isFinite(value) || value <= 0) {
+          throw new Error("Budget must be greater than USD 0.00.");
+        }
+        return value;
+      }
+
+      function parseStrictNumber(raw, label) {
+        if (raw === "") {
+          throw new Error(label + " cannot be empty.");
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num)) {
+          throw new Error(label + " must be a valid finite number.");
+        }
+        return num;
+      }
+
+      // RFC-4180 compatible CSV parser (UTF-8 BOM, quoted fields, escaped quotes, CRLF/LF/CR)
+      function parseCsvRows(text) {
+        const clean = text.replace(/^\uFEFF/, "");
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(field.trim());
+              field = "";
+            } else if (ch === "\n") {
+              row.push(field.trim());
+              field = "";
+              if (row.some((c) => c !== "")) rows.push(row);
+              row = [];
+            } else if (ch === "\r") {
+              if (next === "\n") i++;
+              row.push(field.trim());
+              field = "";
+              if (row.some((c) => c !== "")) rows.push(row);
+              row = [];
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (inQuotes) {
+          throw new Error("Malformed CSV: unclosed double quote detected.");
+        }
+
+        row.push(field.trim());
+        if (row.some((c) => c !== "")) rows.push(row);
+        return rows;
+      }
+
+      function parseAndValidateCsv(text) {
+        const rows = parseCsvRows(text);
+        if (rows.length < 2) {
+          throw new Error("CSV must include a header row and at least one workload row.");
+        }
+
+        const headers = rows[0].map((h) => h.toLowerCase());
+        const headerSet = new Set(headers);
+        if (headerSet.size !== headers.length) {
+          throw new Error("CSV contains duplicate column headers.");
+        }
+
+        for (const req of REQUIRED_HEADERS) {
+          if (!headerSet.has(req)) {
+            throw new Error("Missing required CSV column: " + req);
+          }
+        }
+
+        const idx = Object.fromEntries(headers.map((h, i) => [h, i]));
+        const seenNames = new Set();
+        const services = [];
+        let expandedCount = 0;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          if (cols.length !== headers.length) {
+            throw new Error("Row " + (r + 1) + " has " + cols.length + " columns; expected " + headers.length + ".");
+          }
+
+          const name = cols[idx.service_name];
+          if (!name) {
+            throw new Error("Row " + (r + 1) + ": service_name cannot be empty.");
+          }
+          if (seenNames.has(name)) {
+            throw new Error("Duplicate service_name detected: " + name);
+          }
+          seenNames.add(name);
+
+          const type = cols[idx.type].toLowerCase();
+          if (!VALID_TYPES.has(type)) {
+            throw new Error("Row " + (r + 1) + ": invalid type '" + type + "'.");
+          }
+
+          const traffic = cols[idx.traffic].toLowerCase();
+          if (!VALID_TRAFFIC.has(traffic)) {
+            throw new Error("Row " + (r + 1) + ": invalid traffic '" + traffic + "'.");
+          }
+
+          const uptime = cols[idx.uptime].toLowerCase();
+          if (!VALID_UPTIME.has(uptime)) {
+            throw new Error("Row " + (r + 1) + ": invalid uptime '" + uptime + "'.");
+          }
+
+          const backupRaw = cols[idx.needs_backup].toLowerCase();
+          if (backupRaw !== "true" && backupRaw !== "false") {
+            throw new Error("Row " + (r + 1) + ": needs_backup must be true or false.");
+          }
+          const needsBackup = backupRaw === "true";
+
+          const cpu = parseStrictNumber(cols[idx.required_cpu], "Row " + (r + 1) + " required_cpu");
+          if (!Number.isInteger(cpu) || cpu <= 0) {
+            throw new Error("Row " + (r + 1) + ": required_cpu must be a positive integer.");
+          }
+
+          const ram = parseStrictNumber(cols[idx.required_ram], "Row " + (r + 1) + " required_ram");
+          if (ram <= 0) {
+            throw new Error("Row " + (r + 1) + ": required_ram must be greater than 0.");
+          }
+
+          const util = parseStrictNumber(cols[idx.avg_cpu_utilization], "Row " + (r + 1) + " avg_cpu_utilization");
+          if (util < 0 || util > 100) {
+            throw new Error("Row " + (r + 1) + ": avg_cpu_utilization must be between 0 and 100.");
+          }
+
+          const idle = parseStrictNumber(cols[idx.idle_hours_per_day], "Row " + (r + 1) + " idle_hours_per_day");
+          if (idle < 0 || idle > 24) {
+            throw new Error("Row " + (r + 1) + ": idle_hours_per_day must be between 0 and 24.");
+          }
+
+          expandedCount += needsBackup ? 2 : 1;
+          services.push({
+            service_name: name,
+            type: type,
+            required_cpu: cpu,
+            required_ram: ram,
+            traffic: traffic,
+            uptime: uptime,
+            needs_backup: needsBackup,
+            avg_cpu_utilization: util,
+            idle_hours_per_day: idle
+          });
+        }
+
+        if (expandedCount > MAX_EXPANDED_VARIABLES) {
+          throw new Error(
+            "Total expanded workloads (primary + replicas) is " +
+              expandedCount +
+              ", exceeding the limit of " +
+              MAX_EXPANDED_VARIABLES +
+              "."
+          );
+        }
+
+        return { services: services, expandedCount: expandedCount };
+      }
+
+      function renderServicesTable(services) {
+        servicesTableBody.textContent = "";
+        let expanded = 0;
+
+        for (const svc of services) {
+          expanded += svc.needs_backup ? 2 : 1;
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.className = "svc-name";
+          tdName.textContent = svc.service_name;
+          tr.appendChild(tdName);
+
+          const tdType = document.createElement("td");
+          const typeTag = document.createElement("span");
+          typeTag.className = "tag";
+          typeTag.textContent = svc.type;
+          tdType.appendChild(typeTag);
+          tr.appendChild(tdType);
+
+          const tdCpu = document.createElement("td");
+          tdCpu.className = "num";
+          tdCpu.textContent = String(svc.required_cpu);
+          tr.appendChild(tdCpu);
+
+          const tdRam = document.createElement("td");
+          tdRam.className = "num";
+          tdRam.textContent = String(svc.required_ram);
+          tr.appendChild(tdRam);
+
+          const tdTraffic = document.createElement("td");
+          tdTraffic.textContent = svc.traffic;
+          tr.appendChild(tdTraffic);
+
+          const tdUptime = document.createElement("td");
+          const uptimeTag = document.createElement("span");
+          uptimeTag.className = svc.uptime === "critical" ? "tag tag-critical" : "tag";
+          uptimeTag.textContent = svc.uptime;
+          tdUptime.appendChild(uptimeTag);
+          tr.appendChild(tdUptime);
+
+          const tdBackup = document.createElement("td");
+          tdBackup.className = "tabular";
+          tdBackup.textContent = svc.needs_backup ? "true" : "false";
+          tr.appendChild(tdBackup);
+
+          const tdUtil = document.createElement("td");
+          tdUtil.className = "num";
+          tdUtil.textContent = String(svc.avg_cpu_utilization) + "%";
+          tr.appendChild(tdUtil);
+
+          const tdIdle = document.createElement("td");
+          tdIdle.className = "num";
+          tdIdle.textContent = String(svc.idle_hours_per_day);
+          tr.appendChild(tdIdle);
+
+          servicesTableBody.appendChild(tr);
+        }
+
+        servicesSummary.textContent = "Validated inventory ready for optimization.";
+        servicesCountTag.textContent = services.length + " base · " + expanded + " expanded";
+        servicesEmpty.hidden = true;
+        servicesTableWrap.hidden = false;
+        workspaceStateMeta.textContent = "STATE: READY · " + services.length + " SERVICES";
+      }
+
+      function handleCsvFile(file) {
+        clearAlert();
+        if (!file) {
+          clearStaleResults(false);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (loadEvent) {
+          try {
+            const content = String(loadEvent.target.result || "");
+            const parsed = parseAndValidateCsv(content);
+            state.services = parsed.services;
+            fileNameEl.textContent = file.name;
+            fileMeta.hidden = false;
+            renderServicesTable(state.services);
+            showAlert(
+              "Validated " +
+                file.name +
+                " (" +
+                parsed.services.length +
+                " base services, " +
+                parsed.expandedCount +
+                " expanded variables).",
+              "info"
+            );
+          } catch (err) {
+            clearStaleResults(true);
+            showAlert(err.message || "Unable to parse CSV file.", "error");
+          }
+        };
+        reader.onerror = function () {
+          clearStaleResults(true);
+          showAlert("Failed to read the selected CSV file.", "error");
+        };
+        reader.readAsText(file);
+      }
+
+      csvInput.addEventListener("change", function (event) {
+        const file = event.target.files && event.target.files[0];
+        handleCsvFile(file);
+      });
+
+      clearFileBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        clearAlert();
+        clearStaleResults(true);
+      });
+
+      ["dragenter", "dragover"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (event) {
+          event.preventDefault();
+          if (!state.busy) dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (event) {
+          event.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (event) {
+        if (state.busy) return;
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) {
+          handleCsvFile(files[0]);
+        }
+      });
+
+      demoBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        clearAlert();
+        setBusy(true, demoBtn);
+        setTimeout(function () {
+          setBusy(false, null);
+          showAlert("UI scaffold ready — live GET /demo endpoint Commit 3 mein connect hoga.", "warn");
+        }, 250);
+      });
+
+      optimizeBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        clearAlert();
+        try {
+          const budget = validateBudget(budgetInput.value);
+          if (state.services.length === 0) {
+            throw new Error("Please upload a valid CSV workload file first.");
+          }
+          setBusy(true, optimizeBtn);
+          setTimeout(function () {
+            setBusy(false, null);
+            showAlert(
+              "Validated " +
+                state.services.length +
+                " services under USD " +
+                budget.toFixed(2) +
+                " budget cap — live POST /optimize Commit 3 mein connect hoga.",
+              "info"
+            );
+          }, 250);
+        } catch (err) {
+          showAlert(err.message || "Invalid input.", "error");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
