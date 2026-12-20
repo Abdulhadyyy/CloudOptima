@@ -20,6 +20,9 @@
       --accent-soft: #fff3ee;
       --accent-border: #ffd0bf;
       --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-ink: #166534;
       --warn-dot: #d97706;
       --warn-bg: #fefce8;
       --warn-border: #fde68a;
@@ -141,11 +144,12 @@
     .dot-ok { background: var(--ok); }
     .dot-err { background: var(--err-dot); }
     .dot-warn { background: var(--warn-dot); }
+    .dot-muted { background: #9ca3af; }
 
-    /* Shell Layout: Sidebar + Main Workspace */
+    /* Shell Layout */
     .shell {
       display: grid;
-      grid-template-columns: 312px minmax(0, 1fr);
+      grid-template-columns: 304px minmax(0, 1fr);
       min-height: calc(100vh - 52px);
     }
 
@@ -276,7 +280,7 @@
       color: var(--err-dot);
     }
 
-    /* Budget Input with USD Prefix */
+    /* Budget Input */
     .input-prefix-wrap {
       display: flex;
       align-items: stretch;
@@ -296,7 +300,7 @@
       display: flex;
       align-items: center;
       padding: 0 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink-muted);
       background: var(--bg-canvas);
@@ -424,11 +428,15 @@
 
     /* Main Workspace */
     .main {
-      padding: 20px 24px 36px;
+      padding: 18px 24px 36px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
       min-width: 0;
+    }
+
+    .main > *, .panel {
+      scroll-margin-top: 68px;
     }
 
     .page-header {
@@ -441,7 +449,7 @@
 
     .page-title {
       margin: 0;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -449,12 +457,12 @@
 
     .page-subtitle {
       margin: 2px 0 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink-muted);
     }
 
     .page-meta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-muted);
       font-family: var(--font-mono);
     }
@@ -466,7 +474,7 @@
       border-radius: var(--radius);
       border: 1px solid;
       border-left-width: 3px;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.45;
     }
 
@@ -493,6 +501,13 @@
       border-color: var(--warn-border);
       border-left-color: var(--warn-dot);
       color: var(--warn-ink);
+    }
+
+    .alert-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      border-left-color: var(--ok);
+      color: var(--ok-ink);
     }
 
     /* Unified Divided KPI Strip */
@@ -527,16 +542,84 @@
     .kpi-value {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
       color: var(--ink);
       letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.is-muted {
+      color: var(--ink-muted);
+    }
+
+    .kpi-value.is-ok {
+      color: var(--ok);
+    }
+
+    .kpi-value.is-err {
+      color: var(--err-dot);
+    }
+
+    .kpi-value.is-warn {
+      color: var(--warn-ink);
     }
 
     .kpi-sub {
       margin-top: 4px;
       font-size: 11.5px;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub.is-err {
+      color: var(--err-ink);
+    }
+
+    .kpi-sub.is-ok {
+      color: var(--ok-ink);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+    }
+
+    .status-pill.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status-pill.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .status-pill.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
     }
 
     /* Flat Panels */
@@ -553,7 +636,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px 16px;
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-surface);
     }
@@ -575,6 +658,13 @@
       color: var(--ink-muted);
     }
 
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .count-tag {
       display: inline-flex;
       align-items: center;
@@ -586,9 +676,28 @@
       background: var(--bg-canvas);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      white-space: nowrap;
     }
 
-    /* Data Table */
+    .count-tag.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .count-tag.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .count-tag.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    /* Data Tables */
     .table-wrap {
       overflow-x: auto;
     }
@@ -608,7 +717,7 @@
       letter-spacing: 0.04em;
       color: var(--ink-muted);
       background: var(--bg-canvas);
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -621,16 +730,22 @@
     }
 
     tbody td {
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-bottom: 1px solid #eef0f3;
       color: var(--ink);
       white-space: nowrap;
+      vertical-align: middle;
     }
 
     tbody td.svc-name {
       font-family: var(--font-mono);
       font-weight: 600;
       color: var(--ink);
+    }
+
+    tbody td.wrap-cell {
+      white-space: normal;
+      min-width: 160px;
     }
 
     tbody tr:last-child td {
@@ -641,9 +756,33 @@
       background: var(--bg-hover);
     }
 
+    .instance-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .instance-primary {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .instance-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
     .tag {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 1px 6px;
       font-size: 11px;
       font-weight: 500;
       border-radius: 3px;
@@ -651,19 +790,40 @@
       background: var(--bg-canvas);
       color: var(--ink-secondary);
       font-family: var(--font-mono);
+      line-height: 1.5;
     }
 
-    .tag-critical {
+    .tag-critical,
+    .tag-dedicated {
       background: var(--accent-soft);
       border-color: var(--accent-border);
       color: #c2410c;
     }
 
+    .tag-spot {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .tag-shared {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .tag-replica {
+      background: #f5f5f5;
+      border-color: #d4d4d8;
+      color: var(--ink-secondary);
+    }
+
     .empty-state {
-      padding: 36px 20px;
+      padding: 30px 20px;
       text-align: center;
       color: var(--ink-muted);
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
     }
 
     .empty-state strong {
@@ -673,28 +833,160 @@
       margin-bottom: 4px;
     }
 
-    /* Commit 2 & 3 Scaffold Grid */
-    .scaffold-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+    .empty-state.is-infeasible {
+      background: var(--err-bg);
+      border-top: 1px solid var(--err-border);
+      color: var(--err-ink);
+      text-align: left;
+      padding: 16px 18px;
+      border-left: 3px solid var(--err-dot);
     }
 
-    .scaffold-body {
-      padding: 18px 16px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      line-height: 1.5;
+    .empty-state.is-infeasible strong {
+      color: var(--err-ink);
     }
 
+    .empty-state code,
     .scaffold-body code {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      background: var(--bg-canvas);
+      background: rgba(255, 255, 255, 0.75);
       border: 1px solid var(--border);
       border-radius: 3px;
       padding: 1px 4px;
+      color: var(--ink);
+    }
+
+    /* Segmented Filter Tabs (Prolog Panel) */
+    .seg-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .seg-tab {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
       color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-tab:last-child {
+      border-right: none;
+    }
+
+    .seg-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .seg-tab.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Prolog & Warnings Feed */
+    .feed-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 6px 10px;
+      align-items: start;
+      padding: 8px 16px;
+      border-bottom: 1px solid #eef0f3;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-item.is-warning {
+      background: var(--warn-bg);
+      border-bottom-color: #f3e5ab;
+      border-left: 3px solid var(--warn-dot);
+      padding-left: 13px;
+    }
+
+    .feed-item.is-log {
+      background: var(--bg-surface);
+    }
+
+    .feed-kind {
+      display: inline-block;
+      min-width: 62px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      margin-top: 1px;
+    }
+
+    .feed-item.is-warning .feed-kind {
+      background: #fef3c7;
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .feed-body {
+      color: var(--ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .feed-item.is-warning .feed-body {
+      color: var(--warn-ink);
+    }
+
+    .feed-svc {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 5px;
+      margin-right: 6px;
+    }
+
+    .feed-item.is-warning .feed-svc {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    .scaffold-body {
+      padding: 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
     }
 
     .stage-pill {
@@ -707,6 +999,19 @@
       border: 1px solid var(--border);
       color: var(--ink-muted);
       background: var(--bg-canvas);
+    }
+
+    .allocation-note {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Footer */
@@ -745,10 +1050,6 @@
       .kpi-cell:nth-child(2) {
         border-bottom: 1px solid var(--border);
       }
-
-      .scaffold-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     @media (max-width: 560px) {
@@ -766,7 +1067,7 @@
       }
 
       .main {
-        padding: 16px 12px 28px;
+        padding: 14px 12px 28px;
       }
 
       .kpi-strip {
@@ -780,6 +1081,15 @@
 
       .kpi-cell:last-child {
         border-bottom: none;
+      }
+
+      .feed-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .feed-kind {
+        justify-self: start;
       }
     }
   </style>
@@ -887,37 +1197,103 @@
           <h1 class="page-title">Resource Allocation Workspace</h1>
           <p class="page-subtitle">SWI-Prolog constraint eligibility, CSP preprocessing, and search-based cloud cost optimization.</p>
         </div>
-        <span class="page-meta" id="workspaceStateMeta">STATE: IDLE · COMMIT 1 UI</span>
+        <span class="page-meta" id="workspaceStateMeta">STATE: IDLE</span>
       </div>
 
       <!-- Inline Alert Strip -->
       <div id="alertBanner" class="alert" role="alert"></div>
 
-      <!-- Unified Divided KPI Strip (Commit 2 populates live values) -->
+      <!-- Unified Divided KPI Strip -->
       <section class="kpi-strip" id="kpiStrip" aria-label="Optimization Summary Metrics">
         <div class="kpi-cell">
           <div class="kpi-label">Total Monthly Cost</div>
-          <div class="kpi-value" id="kpiCost">—</div>
+          <div class="kpi-value is-muted" id="kpiCost">—</div>
           <div class="kpi-sub" id="kpiCostSub">Awaiting optimization run</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-label">Estimated Savings</div>
-          <div class="kpi-value" id="kpiSavings">—</div>
+          <div class="kpi-value is-muted" id="kpiSavings">—</div>
           <div class="kpi-sub" id="kpiSavingsSub">vs. naive baseline</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-label">Status & Violations</div>
-          <div class="kpi-value" id="kpiStatus">—</div>
+          <div class="kpi-value is-muted" id="kpiStatus">—</div>
           <div class="kpi-sub" id="kpiStatusSub">No active result</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-label">Selected Algorithm</div>
-          <div class="kpi-value" id="kpiAlgo">—</div>
+          <div class="kpi-value is-muted" id="kpiAlgo">—</div>
           <div class="kpi-sub" id="kpiAlgoSub">A* · Greedy · Hill Climbing</div>
         </div>
       </section>
 
-      <!-- Loaded Workloads Table -->
+      <!-- Allocation Plan Table -->
+      <section class="panel" id="allocationsPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Allocation Plan</h2>
+            <p class="panel-sub" id="allocationsSummary">Instance assignments, effective monthly cost (USD), sharing links, and backup replicas.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="allocationsCountTag">0 allocations</span>
+            <span class="count-tag" id="allocationsTotalTag" hidden>Total: —</span>
+          </div>
+        </div>
+
+        <div class="empty-state" id="allocationsEmpty">
+          <strong>No allocation results yet</strong>
+          Run optimization or load demo data to view instance assignments and cost breakdown.
+        </div>
+
+        <div class="table-wrap" id="allocationsTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Provider / Instance</th>
+                <th>Tier</th>
+                <th>Specs / Region</th>
+                <th>Sharing / Replica</th>
+                <th class="num">Effective Cost / mo</th>
+              </tr>
+            </thead>
+            <tbody id="allocationsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="allocation-note" id="allocationsFooter" hidden>
+          <span id="allocationsFooterLeft">Effective costs converted from integer cents to USD for display.</span>
+          <span id="allocationsFooterRight"></span>
+        </div>
+      </section>
+
+      <!-- Prolog Rules & Advisory Warnings Panel -->
+      <section class="panel" id="prologPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Prolog Rules & Advisory Warnings</h2>
+            <p class="panel-sub">Eligibility inference logs and idle-shutdown advisories (always displayed, including infeasible runs).</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="logsCountTag">0 logs</span>
+            <span class="count-tag" id="warningsCountTag">0 warnings</span>
+            <div class="seg-tabs" role="tablist" aria-label="Filter reasoning output">
+              <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-filter="logs">Prolog Logs</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-filter="warnings">Warnings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="prologEmpty">
+          <strong>No reasoning trace available</strong>
+          SWI-Prolog tier eligibility logs and advisory warnings will appear here after an optimization run.
+        </div>
+
+        <ul class="feed-list" id="prologFeed" hidden></ul>
+      </section>
+
+      <!-- Loaded Workloads Inventory -->
       <section class="panel" id="servicesPanel">
         <div class="panel-header">
           <div class="panel-title-group">
@@ -929,7 +1305,7 @@
 
         <div class="empty-state" id="servicesEmpty">
           <strong>No workloads loaded</strong>
-          Select a CSV file in the sidebar (for example <code>data/sample_services.csv</code>) to inspect services before running optimization.
+          Select a CSV file in the sidebar to inspect services before running optimization.
         </div>
 
         <div class="table-wrap" id="servicesTableWrap" hidden>
@@ -952,47 +1328,19 @@
         </div>
       </section>
 
-      <!-- Commit 2 & 3 Scaffold Sections -->
-      <div class="scaffold-grid" id="resultsRegion">
-        <section class="panel">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2 class="panel-title">Allocation Plan</h2>
-              <p class="panel-sub">Instance assignments, effective cost, sharing & replicas</p>
-            </div>
-            <span class="stage-pill">Commit 2</span>
+      <!-- Commit 3 Scaffold: Benchmarks & Charts -->
+      <section class="panel" id="comparisonPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
+            <p class="panel-sub" id="comparisonSummary">Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing.</p>
           </div>
-          <div class="scaffold-body">
-            Will render <code>allocations[]</code> with integer-cents to USD conversion (<code>effective_cost / 100</code>), <code>shared_with</code> links, <code>replica_of</code> markers, and safe <code>N/A</code> empty states for <code>INFEASIBLE</code> results.
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2 class="panel-title">Prolog Rules & Advisory Warnings</h2>
-              <p class="panel-sub">Inference logs from SWI-Prolog and idle-shutdown advisories</p>
-            </div>
-            <span class="stage-pill">Commit 2</span>
-          </div>
-          <div class="scaffold-body">
-            Will display <code>prolog_logs[]</code> and <code>warnings[]</code> even when solver status is <code>INFEASIBLE</code>, so eligibility rules and over-provisioning advisories remain inspectable.
-          </div>
-        </section>
-
-        <section class="panel" style="grid-column: 1 / -1;">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
-              <p class="panel-sub">Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing</p>
-            </div>
-            <span class="stage-pill">Commit 3</span>
-          </div>
-          <div class="scaffold-body">
-            Reserved for the live <code>GET /health</code>, <code>GET /demo</code>, and <code>POST /optimize</code> integration plus Chart.js comparison views (properly destroyed and rebuilt on every run, with graceful fallback if offline).
-          </div>
-        </section>
-      </div>
+          <span class="stage-pill" id="comparisonStagePill">Commit 3</span>
+        </div>
+        <div class="scaffold-body" id="comparisonBody">
+          Reserved for live <code>GET /health</code>, <code>GET /demo</code>, and <code>POST /optimize</code> API integration along with algorithm comparison charts and benchmark table.
+        </div>
+      </section>
 
       <footer class="footer">
         <span>CloudOptima · Air University Karachi (BS Data Science)</span>
@@ -1023,9 +1371,12 @@
 
       const state = {
         services: [],
+        result: null,
+        logFilter: "all",
         busy: false
       };
 
+      // Controls
       const csvInput = document.getElementById("csvInput");
       const dropzone = document.getElementById("dropzone");
       const fileMeta = document.getElementById("fileMeta");
@@ -1035,18 +1386,105 @@
       const demoBtn = document.getElementById("demoBtn");
       const optimizeBtn = document.getElementById("optimizeBtn");
       const alertBanner = document.getElementById("alertBanner");
+      const workspaceStateMeta = document.getElementById("workspaceStateMeta");
+
+      // KPIs
+      const kpiCost = document.getElementById("kpiCost");
+      const kpiCostSub = document.getElementById("kpiCostSub");
+      const kpiSavings = document.getElementById("kpiSavings");
+      const kpiSavingsSub = document.getElementById("kpiSavingsSub");
+      const kpiStatus = document.getElementById("kpiStatus");
+      const kpiStatusSub = document.getElementById("kpiStatusSub");
+      const kpiAlgo = document.getElementById("kpiAlgo");
+      const kpiAlgoSub = document.getElementById("kpiAlgoSub");
+
+      // Allocations
+      const allocationsSummary = document.getElementById("allocationsSummary");
+      const allocationsCountTag = document.getElementById("allocationsCountTag");
+      const allocationsTotalTag = document.getElementById("allocationsTotalTag");
+      const allocationsEmpty = document.getElementById("allocationsEmpty");
+      const allocationsTableWrap = document.getElementById("allocationsTableWrap");
+      const allocationsTableBody = document.getElementById("allocationsTableBody");
+      const allocationsFooter = document.getElementById("allocationsFooter");
+      const allocationsFooterLeft = document.getElementById("allocationsFooterLeft");
+      const allocationsFooterRight = document.getElementById("allocationsFooterRight");
+
+      // Prolog & Warnings
+      const logsCountTag = document.getElementById("logsCountTag");
+      const warningsCountTag = document.getElementById("warningsCountTag");
+      const prologEmpty = document.getElementById("prologEmpty");
+      const prologFeed = document.getElementById("prologFeed");
+      const filterTabs = Array.from(document.querySelectorAll(".seg-tab[data-filter]"));
+
+      // Workload Inventory
       const servicesSummary = document.getElementById("servicesSummary");
       const servicesCountTag = document.getElementById("servicesCountTag");
       const servicesEmpty = document.getElementById("servicesEmpty");
       const servicesTableWrap = document.getElementById("servicesTableWrap");
       const servicesTableBody = document.getElementById("servicesTableBody");
-      const workspaceStateMeta = document.getElementById("workspaceStateMeta");
+
+      // Comparison Scaffold
+      const comparisonSummary = document.getElementById("comparisonSummary");
+
+      // ---------- Formatting Helpers ----------
+
+      function isFiniteNumber(val) {
+        return typeof val === "number" && Number.isFinite(val);
+      }
+
+      // Integer cents -> USD string (display conversion only)
+      function formatCentsAsUsd(cents) {
+        if (!isFiniteNumber(cents)) return "N/A";
+        const rounded = Math.round(cents);
+        if (rounded === 0) return "$0.00";
+        const absDollars = Math.abs(rounded) / 100;
+        const formatted = absDollars.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return (rounded < 0 ? "-$" : "$") + formatted;
+      }
+
+      // Already-USD value -> formatted USD string
+      function formatUsd(usd) {
+        if (!isFiniteNumber(usd)) return "N/A";
+        if (Math.abs(usd) < 0.005) return "$0.00";
+        const formatted = Math.abs(usd).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return (usd < 0 ? "-$" : "$") + formatted;
+      }
+
+      function normalizeStatus(rawStatus, feasibleFlag) {
+        if (typeof rawStatus === "string" && rawStatus.trim()) {
+          return rawStatus.trim().toUpperCase();
+        }
+        if (feasibleFlag === false) return "INFEASIBLE";
+        if (feasibleFlag === true) return "FEASIBLE";
+        return "UNKNOWN";
+      }
+
+      function statusTone(status) {
+        if (status === "OPTIMAL" || status === "FEASIBLE") return "is-ok";
+        if (status === "INFEASIBLE" || status === "ERROR" || status === "FAILED") return "is-err";
+        return "is-warn";
+      }
+
+      function dotClassForTone(tone) {
+        if (tone === "is-ok") return "dot dot-ok";
+        if (tone === "is-err") return "dot dot-err";
+        return "dot dot-warn";
+      }
+
+      // ---------- UI Helpers ----------
 
       function showAlert(message, kind) {
         alertBanner.textContent = message;
         let cls = "alert show ";
         if (kind === "info") cls += "alert-info";
         else if (kind === "warn") cls += "alert-warn";
+        else if (kind === "ok") cls += "alert-ok";
         else cls += "alert-error";
         alertBanner.className = cls;
       }
@@ -1070,7 +1508,68 @@
         }
       }
 
-      function clearStaleResults(resetFileInput) {
+      function resetResultPanels() {
+        state.result = null;
+
+        // KPIs
+        kpiCost.textContent = "—";
+        kpiCost.className = "kpi-value is-muted";
+        kpiCostSub.textContent = "Awaiting optimization run";
+        kpiCostSub.className = "kpi-sub";
+
+        kpiSavings.textContent = "—";
+        kpiSavings.className = "kpi-value is-muted";
+        kpiSavingsSub.textContent = "vs. naive baseline";
+        kpiSavingsSub.className = "kpi-sub";
+
+        kpiStatus.textContent = "—";
+        kpiStatus.className = "kpi-value is-muted";
+        kpiStatusSub.textContent = "No active result";
+        kpiStatusSub.className = "kpi-sub";
+
+        kpiAlgo.textContent = "—";
+        kpiAlgo.className = "kpi-value is-muted";
+        kpiAlgoSub.textContent = "A* · Greedy · Hill Climbing";
+        kpiAlgoSub.className = "kpi-sub";
+
+        // Allocations
+        allocationsSummary.textContent = "Instance assignments, effective monthly cost (USD), sharing links, and backup replicas.";
+        allocationsCountTag.textContent = "0 allocations";
+        allocationsCountTag.className = "count-tag";
+        allocationsTotalTag.hidden = true;
+        allocationsTotalTag.textContent = "Total: —";
+        allocationsTableBody.textContent = "";
+        allocationsTableWrap.hidden = true;
+        allocationsFooter.hidden = true;
+        allocationsEmpty.className = "empty-state";
+        allocationsEmpty.textContent = "";
+        const emptyTitle = document.createElement("strong");
+        emptyTitle.textContent = "No allocation results yet";
+        allocationsEmpty.appendChild(emptyTitle);
+        allocationsEmpty.appendChild(
+          document.createTextNode("Run optimization or load demo data to view instance assignments and cost breakdown.")
+        );
+        allocationsEmpty.hidden = false;
+
+        // Prolog & Warnings
+        logsCountTag.textContent = "0 logs";
+        warningsCountTag.textContent = "0 warnings";
+        warningsCountTag.className = "count-tag";
+        prologFeed.textContent = "";
+        prologFeed.hidden = true;
+        prologEmpty.hidden = false;
+        prologEmpty.textContent = "";
+        const pTitle = document.createElement("strong");
+        pTitle.textContent = "No reasoning trace available";
+        prologEmpty.appendChild(pTitle);
+        prologEmpty.appendChild(
+          document.createTextNode("SWI-Prolog tier eligibility logs and advisory warnings will appear here after an optimization run.")
+        );
+
+        comparisonSummary.textContent = "Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing.";
+      }
+
+      function clearStaleWorkloadAndResults(resetFileInput) {
         state.services = [];
         servicesTableBody.textContent = "";
         servicesTableWrap.hidden = true;
@@ -1079,11 +1578,466 @@
         servicesCountTag.textContent = "0 base · 0 expanded";
         fileMeta.hidden = true;
         fileNameEl.textContent = "";
-        workspaceStateMeta.textContent = "STATE: IDLE · COMMIT 1 UI";
+        workspaceStateMeta.textContent = "STATE: IDLE";
         if (resetFileInput) {
           csvInput.value = "";
         }
+        resetResultPanels();
       }
+
+      // ---------- KPI, Allocation & Prolog Renderers (Commit 2) ----------
+
+      function renderKpis(data) {
+        const status = normalizeStatus(data.status, data.feasible);
+        const tone = statusTone(status);
+        const hasCentsTotal = isFiniteNumber(data.total_monthly_cost);
+        const hasUsdTotal = isFiniteNumber(data.total_cost);
+        const hasBudget = isFiniteNumber(data.budget_cap);
+
+        // 1. Total Monthly Cost
+        if (hasCentsTotal) {
+          kpiCost.textContent = formatCentsAsUsd(data.total_monthly_cost);
+          kpiCost.className = "kpi-value";
+        } else if (hasUsdTotal) {
+          kpiCost.textContent = formatUsd(data.total_cost);
+          kpiCost.className = "kpi-value";
+        } else {
+          kpiCost.textContent = "N/A";
+          kpiCost.className = "kpi-value is-muted";
+        }
+
+        if (hasBudget) {
+          const totalUsd = hasCentsTotal
+            ? data.total_monthly_cost / 100
+            : (hasUsdTotal ? data.total_cost : null);
+          if (totalUsd !== null) {
+            const diff = data.budget_cap - totalUsd;
+            if (diff >= -0.005) {
+              kpiCostSub.textContent = "Cap " + formatUsd(data.budget_cap) + " · " + formatUsd(Math.max(0, diff)) + " remaining";
+              kpiCostSub.className = "kpi-sub is-ok";
+            } else {
+              kpiCostSub.textContent = "Cap " + formatUsd(data.budget_cap) + " · over by " + formatUsd(Math.abs(diff));
+              kpiCostSub.className = "kpi-sub is-err";
+            }
+          } else {
+            kpiCostSub.textContent = "Budget cap: " + formatUsd(data.budget_cap) + " (no feasible plan)";
+            kpiCostSub.className = "kpi-sub";
+          }
+        } else {
+          kpiCostSub.textContent = (hasCentsTotal || hasUsdTotal) ? "Monthly optimized spend" : "No feasible plan";
+          kpiCostSub.className = "kpi-sub";
+        }
+
+        // 2. Estimated Savings (integer cents; negative allowed)
+        if (isFiniteNumber(data.estimated_savings)) {
+          const sav = data.estimated_savings;
+          kpiSavings.textContent = formatCentsAsUsd(sav);
+          if (sav > 0) kpiSavings.className = "kpi-value is-ok";
+          else if (sav < 0) kpiSavings.className = "kpi-value is-err";
+          else kpiSavings.className = "kpi-value";
+
+          if (isFiniteNumber(data.naive_baseline_cost)) {
+            const baseStr = formatCentsAsUsd(data.naive_baseline_cost);
+            if (data.naive_baseline_cost > 0) {
+              const pct = (sav / data.naive_baseline_cost) * 100;
+              const pctStr = (pct > 0 ? "+" : "") + pct.toFixed(1) + "%";
+              kpiSavingsSub.textContent = "Baseline " + baseStr + " (" + pctStr + ")";
+            } else {
+              kpiSavingsSub.textContent = "Baseline " + baseStr;
+            }
+            kpiSavingsSub.className = sav < 0 ? "kpi-sub is-err" : "kpi-sub";
+          } else {
+            kpiSavingsSub.textContent = sav < 0 ? "Higher than baseline" : "vs. naive baseline";
+            kpiSavingsSub.className = sav < 0 ? "kpi-sub is-err" : "kpi-sub";
+          }
+        } else {
+          kpiSavings.textContent = "N/A";
+          kpiSavings.className = "kpi-value is-muted";
+          kpiSavingsSub.textContent = isFiniteNumber(data.naive_baseline_cost)
+            ? "Baseline " + formatCentsAsUsd(data.naive_baseline_cost)
+            : "No feasible baseline comparison";
+          kpiSavingsSub.className = "kpi-sub";
+        }
+
+        // 3. Status & Violations
+        kpiStatus.textContent = "";
+        kpiStatus.className = "kpi-value";
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + tone;
+        const dot = document.createElement("span");
+        dot.className = dotClassForTone(tone);
+        dot.setAttribute("aria-hidden", "true");
+        pill.appendChild(dot);
+        pill.appendChild(document.createTextNode(status));
+        kpiStatus.appendChild(pill);
+
+        const violLabel = isFiniteNumber(data.violations)
+          ? String(data.violations)
+          : "N/A";
+        const reason = (typeof data.termination_reason === "string" && data.termination_reason.trim())
+          ? data.termination_reason.trim()
+          : "";
+        kpiStatusSub.textContent = reason
+          ? "Violations: " + violLabel + " · " + reason
+          : "Violations: " + violLabel;
+        kpiStatusSub.className = tone === "is-err" ? "kpi-sub is-err" : "kpi-sub";
+        kpiStatusSub.title = kpiStatusSub.textContent;
+
+        // 4. Selected Algorithm
+        const rawAlgo = (typeof data.best_algorithm === "string" && data.best_algorithm.trim() && data.best_algorithm.trim() !== "None")
+          ? data.best_algorithm.trim()
+          : ((typeof data.algorithm === "string" && data.algorithm.trim() && data.algorithm.trim() !== "None")
+            ? data.algorithm.trim()
+            : "None");
+        kpiAlgo.textContent = rawAlgo;
+        kpiAlgo.className = rawAlgo === "None" ? "kpi-value is-muted" : "kpi-value";
+        kpiAlgo.title = rawAlgo;
+
+        const source = (typeof data.solution_source === "string" && data.solution_source.trim())
+          ? data.solution_source.trim()
+          : "none";
+        kpiAlgoSub.textContent = "Source: " + source;
+        kpiAlgoSub.className = "kpi-sub";
+      }
+
+      function normalizeSharedList(value) {
+        if (Array.isArray(value)) {
+          return value.map((v) => String(v ?? "").trim()).filter(Boolean);
+        }
+        if (typeof value === "string" && value.trim()) {
+          return value.split(",").map((s) => s.trim()).filter(Boolean);
+        }
+        return [];
+      }
+
+      function renderAllocations(data) {
+        const allocations = Array.isArray(data.allocations) ? data.allocations : [];
+        const status = normalizeStatus(data.status, data.feasible);
+        const budgetText = isFiniteNumber(data.budget_cap) ? formatUsd(data.budget_cap) : null;
+        const reason = (typeof data.termination_reason === "string" && data.termination_reason.trim())
+          ? data.termination_reason.trim()
+          : "unspecified";
+
+        allocationsTableBody.textContent = "";
+
+        if (allocations.length === 0) {
+          allocationsTableWrap.hidden = true;
+          allocationsFooter.hidden = true;
+          allocationsCountTag.textContent = "0 allocations";
+          allocationsCountTag.className = status === "INFEASIBLE" ? "count-tag is-err" : "count-tag";
+          allocationsTotalTag.hidden = true;
+          allocationsEmpty.textContent = "";
+
+          if (status === "INFEASIBLE" || data.feasible === false) {
+            allocationsSummary.textContent = "Solver proved no valid placement satisfies all constraints.";
+            allocationsEmpty.className = "empty-state is-infeasible";
+            const strong = document.createElement("strong");
+            strong.textContent = "No feasible allocation plan (" + status + ")";
+            allocationsEmpty.appendChild(strong);
+            const msg = document.createElement("span");
+            msg.appendChild(document.createTextNode("Termination reason: "));
+            const codeEl = document.createElement("code");
+            codeEl.textContent = reason;
+            msg.appendChild(codeEl);
+            if (budgetText) {
+              msg.appendChild(document.createTextNode(" under a " + budgetText + " monthly budget cap."));
+            } else {
+              msg.appendChild(document.createTextNode("."));
+            }
+            msg.appendChild(
+              document.createTextNode(" Increase the monthly budget or inspect the Prolog Rules & Advisory Warnings panel below.")
+            );
+            allocationsEmpty.appendChild(msg);
+          } else {
+            allocationsSummary.textContent = "No workload placements returned by the optimizer.";
+            allocationsEmpty.className = "empty-state";
+            const strong = document.createElement("strong");
+            strong.textContent = "No allocations returned";
+            allocationsEmpty.appendChild(strong);
+            allocationsEmpty.appendChild(
+              document.createTextNode("The backend returned an empty allocations list for this run.")
+            );
+          }
+          allocationsEmpty.hidden = false;
+          return;
+        }
+
+        let sharedCount = 0;
+        let replicaCount = 0;
+        let sumCents = 0;
+        let allHaveCents = true;
+
+        for (const item of allocations) {
+          const tr = document.createElement("tr");
+
+          // Service name
+          const tdSvc = document.createElement("td");
+          tdSvc.className = "svc-name";
+          const svcName = item.service_name || item.service || item.workload || "—";
+          tdSvc.textContent = String(svcName);
+          tr.appendChild(tdSvc);
+
+          // Provider / Instance
+          const tdInst = document.createElement("td");
+          const instWrap = document.createElement("div");
+          instWrap.className = "instance-cell";
+          const instanceId = item.instance_type || item.instance_name || item.instance || item.sku || "—";
+          const primarySpan = document.createElement("span");
+          primarySpan.className = "instance-primary";
+          primarySpan.textContent = String(instanceId);
+          instWrap.appendChild(primarySpan);
+          if (item.provider || item.instance_id) {
+            const subSpan = document.createElement("span");
+            subSpan.className = "instance-sub";
+            const parts = [];
+            if (item.provider) parts.push(String(item.provider));
+            if (item.instance_id && item.instance_id !== instanceId) parts.push(String(item.instance_id));
+            subSpan.textContent = parts.join(" · ");
+            instWrap.appendChild(subSpan);
+          }
+          tdInst.appendChild(instWrap);
+          tr.appendChild(tdInst);
+
+          // Tier
+          const tdTier = document.createElement("td");
+          const tierVal = String(item.tier || item.pricing_tier || "—");
+          const tierTag = document.createElement("span");
+          const tierLower = tierVal.toLowerCase();
+          if (tierLower.includes("dedicated")) tierTag.className = "tag tag-dedicated";
+          else if (tierLower.includes("spot")) tierTag.className = "tag tag-spot";
+          else tierTag.className = "tag";
+          tierTag.textContent = tierVal;
+          tdTier.appendChild(tierTag);
+          tr.appendChild(tdTier);
+
+          // Specs / Region
+          const tdSpecs = document.createElement("td");
+          const specParts = [];
+          const cpu = item.cpu ?? item.vcpu ?? item.vcpus ?? item.instance_cpu;
+          const ram = item.ram ?? item.ram_gb ?? item.memory_gb ?? item.instance_ram;
+          if (isFiniteNumber(cpu)) specParts.push(cpu + " vCPU");
+          if (isFiniteNumber(ram)) specParts.push(ram + " GB");
+          const specText = specParts.join(" / ");
+          const regionText = item.region ? String(item.region) : "";
+          if (specText || regionText) {
+            const specWrap = document.createElement("div");
+            specWrap.className = "instance-cell";
+            const s1 = document.createElement("span");
+            s1.className = "instance-primary";
+            s1.textContent = specText || regionText;
+            specWrap.appendChild(s1);
+            if (specText && regionText) {
+              const s2 = document.createElement("span");
+              s2.className = "instance-sub";
+              s2.textContent = regionText;
+              specWrap.appendChild(s2);
+            }
+            tdSpecs.appendChild(specWrap);
+          } else {
+            tdSpecs.textContent = "—";
+          }
+          tr.appendChild(tdSpecs);
+
+          // Sharing / Replica links
+          const tdLinks = document.createElement("td");
+          tdLinks.className = "wrap-cell";
+          const chipGroup = document.createElement("div");
+          chipGroup.className = "chip-group";
+          const sharedList = normalizeSharedList(item.shared_with);
+          const replicaOf = (typeof item.replica_of === "string" && item.replica_of.trim())
+            ? item.replica_of.trim()
+            : "";
+
+          if (replicaOf) {
+            replicaCount++;
+            const repTag = document.createElement("span");
+            repTag.className = "tag tag-replica";
+            repTag.textContent = "replica of " + replicaOf;
+            chipGroup.appendChild(repTag);
+          }
+          if (sharedList.length > 0) {
+            sharedCount++;
+            for (const peer of sharedList) {
+              const shTag = document.createElement("span");
+              shTag.className = "tag tag-shared";
+              shTag.textContent = "shared: " + peer;
+              chipGroup.appendChild(shTag);
+            }
+          }
+          if (!replicaOf && sharedList.length === 0) {
+            const dash = document.createElement("span");
+            dash.style.color = "var(--ink-muted)";
+            dash.textContent = "—";
+            chipGroup.appendChild(dash);
+          }
+          tdLinks.appendChild(chipGroup);
+          tr.appendChild(tdLinks);
+
+          // Effective Cost (strictly integer cents -> USD)
+          const tdCost = document.createElement("td");
+          tdCost.className = "num";
+          if (isFiniteNumber(item.effective_cost)) {
+            sumCents += Math.round(item.effective_cost);
+            tdCost.textContent = formatCentsAsUsd(item.effective_cost);
+          } else {
+            allHaveCents = false;
+            tdCost.textContent = "N/A";
+            tdCost.style.color = "var(--ink-muted)";
+          }
+          tr.appendChild(tdCost);
+
+          allocationsTableBody.appendChild(tr);
+        }
+
+        allocationsSummary.textContent =
+          "Showing " + allocations.length + " workload placement(s) (" + sharedCount + " shared, " + replicaCount + " replica).";
+        allocationsCountTag.textContent = allocations.length + (allocations.length === 1 ? " allocation" : " allocations");
+        allocationsCountTag.className = "count-tag is-ok";
+
+        if (isFiniteNumber(data.total_monthly_cost)) {
+          allocationsTotalTag.textContent = "Total: " + formatCentsAsUsd(data.total_monthly_cost);
+          allocationsTotalTag.hidden = false;
+        } else if (isFiniteNumber(data.total_cost)) {
+          allocationsTotalTag.textContent = "Total: " + formatUsd(data.total_cost);
+          allocationsTotalTag.hidden = false;
+        } else {
+          allocationsTotalTag.hidden = true;
+        }
+
+        allocationsFooterLeft.textContent = "Effective costs converted from integer cents to USD for display.";
+        allocationsFooterRight.textContent = allHaveCents
+          ? "Row sum: " + formatCentsAsUsd(sumCents)
+          : "Row sum: N/A (incomplete cost fields)";
+        allocationsFooter.hidden = false;
+
+        allocationsEmpty.hidden = true;
+        allocationsTableWrap.hidden = false;
+      }
+
+      function appendStructuredText(container, rawText) {
+        const text = String(rawText ?? "");
+        const colonIdx = text.indexOf(": ");
+        if (colonIdx > 0 && colonIdx <= 40) {
+          const prefix = text.slice(0, colonIdx);
+          if (/^[a-zA-Z0-9_.-]+$/.test(prefix)) {
+            const svcSpan = document.createElement("span");
+            svcSpan.className = "feed-svc";
+            svcSpan.textContent = prefix;
+            container.appendChild(svcSpan);
+            container.appendChild(document.createTextNode(text.slice(colonIdx + 2)));
+            return;
+          }
+        }
+        container.appendChild(document.createTextNode(text));
+      }
+
+      function renderPrologFeed(data) {
+        const logs = (data && Array.isArray(data.prolog_logs)) ? data.prolog_logs : [];
+        const warnings = (data && Array.isArray(data.warnings)) ? data.warnings : [];
+
+        logsCountTag.textContent = logs.length + (logs.length === 1 ? " log" : " logs");
+        warningsCountTag.textContent = warnings.length + (warnings.length === 1 ? " warning" : " warnings");
+        warningsCountTag.className = warnings.length > 0 ? "count-tag is-warn" : "count-tag";
+
+        const items = [];
+        if (state.logFilter === "all" || state.logFilter === "warnings") {
+          for (const w of warnings) {
+            items.push({ kind: "warning", label: "ADVISORY", text: w });
+          }
+        }
+        if (state.logFilter === "all" || state.logFilter === "logs") {
+          for (const l of logs) {
+            items.push({ kind: "log", label: "PROLOG", text: l });
+          }
+        }
+
+        prologFeed.textContent = "";
+
+        if (items.length === 0) {
+          prologFeed.hidden = true;
+          prologEmpty.hidden = false;
+          prologEmpty.textContent = "";
+          const strong = document.createElement("strong");
+          if (logs.length === 0 && warnings.length === 0) {
+            strong.textContent = "No reasoning trace available";
+            prologEmpty.appendChild(strong);
+            prologEmpty.appendChild(
+              document.createTextNode("SWI-Prolog returned no eligibility logs or advisory warnings for this run.")
+            );
+          } else {
+            strong.textContent = "No matching entries for current filter";
+            prologEmpty.appendChild(strong);
+            prologEmpty.appendChild(
+              document.createTextNode("Switch back to the All tab to inspect available logs and warnings.")
+            );
+          }
+          return;
+        }
+
+        for (const entry of items) {
+          const li = document.createElement("li");
+          li.className = entry.kind === "warning" ? "feed-item is-warning" : "feed-item is-log";
+
+          const badge = document.createElement("span");
+          badge.className = "feed-kind";
+          badge.textContent = entry.label;
+          li.appendChild(badge);
+
+          const body = document.createElement("div");
+          body.className = "feed-body";
+          appendStructuredText(body, entry.text);
+          li.appendChild(body);
+
+          prologFeed.appendChild(li);
+        }
+
+        prologEmpty.hidden = true;
+        prologFeed.hidden = false;
+      }
+
+      function renderOptimizationResult(data) {
+        if (!data || typeof data !== "object") {
+          throw new Error("Optimization payload must be a JSON object.");
+        }
+        state.result = data;
+
+        if (Array.isArray(data.services) && data.services.length > 0 && state.services.length === 0) {
+          state.services = data.services;
+          renderServicesTable(state.services);
+        }
+
+        renderKpis(data);
+        renderAllocations(data);
+        renderPrologFeed(data);
+
+        const status = normalizeStatus(data.status, data.feasible);
+        const tone = statusTone(status);
+        workspaceStateMeta.textContent = "STATE: " + status;
+
+        if (Array.isArray(data.comparison) && data.comparison.length > 0) {
+          comparisonSummary.textContent =
+            data.comparison.length + " algorithms reported — charts and benchmark table will be wired in Commit 3.";
+        }
+
+        if (status === "INFEASIBLE" || data.feasible === false) {
+          const reason = data.termination_reason || "csp_proven_infeasible";
+          const capText = isFiniteNumber(data.budget_cap) ? " under " + formatUsd(data.budget_cap) + " cap" : "";
+          showAlert(
+            "Optimization returned INFEASIBLE (" + reason + ")" + capText + ". Inspect Prolog eligibility logs and warnings below.",
+            "warn"
+          );
+        } else if (tone === "is-ok") {
+          const totalText = isFiniteNumber(data.total_monthly_cost)
+            ? formatCentsAsUsd(data.total_monthly_cost) + "/mo"
+            : (isFiniteNumber(data.total_cost) ? formatUsd(data.total_cost) + "/mo" : "N/A");
+          const algoText = (data.best_algorithm && data.best_algorithm !== "None") ? data.best_algorithm : "selected solver";
+          showAlert("Optimization complete (" + status + ") via " + algoText + " — " + totalText + ".", "ok");
+        } else {
+          showAlert("Optimization status: " + status + ".", "info");
+        }
+      }
+
+      // ---------- CSV Validation & Rendering ----------
 
       function validateBudget(rawValue) {
         const trimmed = String(rawValue ?? "").trim();
@@ -1333,13 +2287,18 @@
         servicesCountTag.textContent = services.length + " base · " + expanded + " expanded";
         servicesEmpty.hidden = true;
         servicesTableWrap.hidden = false;
-        workspaceStateMeta.textContent = "STATE: READY · " + services.length + " SERVICES";
+        if (!state.result) {
+          workspaceStateMeta.textContent = "STATE: READY · " + services.length + " SERVICES";
+        }
       }
+
+      // ---------- Event Listeners ----------
 
       function handleCsvFile(file) {
         clearAlert();
+        resetResultPanels();
         if (!file) {
-          clearStaleResults(false);
+          clearStaleWorkloadAndResults(false);
           return;
         }
 
@@ -1363,12 +2322,12 @@
               "info"
             );
           } catch (err) {
-            clearStaleResults(true);
+            clearStaleWorkloadAndResults(true);
             showAlert(err.message || "Unable to parse CSV file.", "error");
           }
         };
         reader.onerror = function () {
-          clearStaleResults(true);
+          clearStaleWorkloadAndResults(true);
           showAlert("Failed to read the selected CSV file.", "error");
         };
         reader.readAsText(file);
@@ -1382,7 +2341,7 @@
       clearFileBtn.addEventListener("click", function () {
         if (state.busy) return;
         clearAlert();
-        clearStaleResults(true);
+        clearStaleWorkloadAndResults(true);
       });
 
       ["dragenter", "dragover"].forEach(function (evtName) {
@@ -1407,14 +2366,27 @@
         }
       });
 
+      filterTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          const targetFilter = tab.getAttribute("data-filter") || "all";
+          state.logFilter = targetFilter;
+          filterTabs.forEach(function (btn) {
+            const active = btn === tab;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderPrologFeed(state.result);
+        });
+      });
+
       demoBtn.addEventListener("click", function () {
         if (state.busy) return;
         clearAlert();
         setBusy(true, demoBtn);
         setTimeout(function () {
           setBusy(false, null);
-          showAlert("UI scaffold ready — live GET /demo endpoint Commit 3 mein connect hoga.", "warn");
-        }, 250);
+          showAlert("Result renderers are ready. Live GET /demo wiring will be added in Commit 3.", "warn");
+        }, 200);
       });
 
       optimizeBtn.addEventListener("click", function () {
@@ -1431,16 +2403,31 @@
             showAlert(
               "Validated " +
                 state.services.length +
-                " services under USD " +
-                budget.toFixed(2) +
-                " budget cap — live POST /optimize Commit 3 mein connect hoga.",
+                " services under " +
+                formatUsd(budget) +
+                " budget cap. Live POST /optimize wiring will be added in Commit 3.",
               "info"
             );
-          }, 250);
+          }, 200);
         } catch (err) {
           showAlert(err.message || "Invalid input.", "error");
         }
       });
+
+      // Public rendering interface (used by Commit 3 API integration & console tests)
+      window.CloudOptima = {
+        renderOptimizationResult: renderOptimizationResult,
+        resetResultPanels: resetResultPanels,
+        formatCentsAsUsd: formatCentsAsUsd,
+        formatUsd: formatUsd,
+        getState: function () {
+          return {
+            servicesCount: state.services.length,
+            hasResult: Boolean(state.result),
+            logFilter: state.logFilter
+          };
+        }
+      };
     })();
   </script>
 </body>
