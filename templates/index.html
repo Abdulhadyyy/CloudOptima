@@ -126,11 +126,22 @@
       padding: 4px 10px;
       font-size: 12px;
       font-weight: 500;
+      font-family: var(--font-sans);
       color: var(--ink-secondary);
       background: var(--bg-canvas);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       white-space: nowrap;
+    }
+
+    button.status-chip {
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    button.status-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
     }
 
     .dot {
@@ -467,6 +478,11 @@
       font-family: var(--font-mono);
     }
 
+    .page-meta.is-stale {
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
     /* Alert Strip */
     .alert {
       display: none;
@@ -476,6 +492,7 @@
       border-left-width: 3px;
       font-size: 12.5px;
       line-height: 1.45;
+      overflow-wrap: anywhere;
     }
 
     .alert.show {
@@ -555,21 +572,10 @@
       text-overflow: ellipsis;
     }
 
-    .kpi-value.is-muted {
-      color: var(--ink-muted);
-    }
-
-    .kpi-value.is-ok {
-      color: var(--ok);
-    }
-
-    .kpi-value.is-err {
-      color: var(--err-dot);
-    }
-
-    .kpi-value.is-warn {
-      color: var(--warn-ink);
-    }
+    .kpi-value.is-muted { color: var(--ink-muted); }
+    .kpi-value.is-ok { color: var(--ok); }
+    .kpi-value.is-err { color: var(--err-dot); }
+    .kpi-value.is-warn { color: var(--warn-ink); }
 
     .kpi-sub {
       margin-top: 4px;
@@ -581,13 +587,8 @@
       text-overflow: ellipsis;
     }
 
-    .kpi-sub.is-err {
-      color: var(--err-ink);
-    }
-
-    .kpi-sub.is-ok {
-      color: var(--ok-ink);
-    }
+    .kpi-sub.is-err { color: var(--err-ink); }
+    .kpi-sub.is-ok { color: var(--ok-ink); }
 
     .status-pill {
       display: inline-flex;
@@ -596,12 +597,13 @@
       padding: 2px 8px;
       border-radius: var(--radius);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
       border: 1px solid var(--border);
       background: var(--bg-canvas);
       color: var(--ink);
+      white-space: nowrap;
     }
 
     .status-pill.is-ok {
@@ -756,6 +758,14 @@
       background: var(--bg-hover);
     }
 
+    tbody tr.is-winner {
+      background: var(--accent-soft);
+    }
+
+    tbody tr.is-winner:hover {
+      background: #ffe8de;
+    }
+
     .instance-cell {
       display: flex;
       flex-direction: column;
@@ -800,6 +810,19 @@
       color: #c2410c;
     }
 
+    .tag-best {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .tag-spot {
       background: var(--warn-bg);
       border-color: var(--warn-border);
@@ -819,7 +842,7 @@
     }
 
     .empty-state {
-      padding: 30px 20px;
+      padding: 28px 20px;
       text-align: center;
       color: var(--ink-muted);
       font-size: 12.5px;
@@ -846,18 +869,17 @@
       color: var(--err-ink);
     }
 
-    .empty-state code,
-    .scaffold-body code {
+    .empty-state code {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid var(--border);
       border-radius: 3px;
       padding: 1px 4px;
       color: var(--ink);
     }
 
-    /* Segmented Filter Tabs (Prolog Panel) */
+    /* Segmented Filter Tabs */
     .seg-tabs {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -982,26 +1004,160 @@
       color: #78350f;
     }
 
-    .scaffold-body {
-      padding: 16px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      line-height: 1.5;
+    /* Offline-Safe Flat Benchmark Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
     }
 
-    .stage-pill {
+    .chart-card {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chart-card:last-child {
+      border-right: none;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chart-unit {
+      font-family: var(--font-mono);
       font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 6px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
       color: var(--ink-muted);
-      background: var(--bg-canvas);
+      white-space: nowrap;
     }
 
-    .allocation-note {
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .chart-row-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .chart-row-label {
+      color: var(--ink-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-row-label.is-best {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .chart-row-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .chart-row-val.is-null {
+      color: var(--ink-muted);
+    }
+
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 1px;
+      background: #64748b;
+      min-width: 0;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.is-best {
+      background: var(--accent);
+    }
+
+    .bar-fill.is-other-feasible {
+      background: #475569;
+    }
+
+    .bar-fill.is-null {
+      background: transparent;
+    }
+
+    .budget-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 0;
+      border-left: 1.5px dashed var(--err-dot);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chart-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      padding-top: 4px;
+      border-top: 1px solid #eef0f3;
+    }
+
+    .chart-empty {
+      padding: 18px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .chart-empty strong {
+      display: block;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .panel-note {
       padding: 8px 16px;
       border-top: 1px solid var(--border);
       background: var(--bg-canvas);
@@ -1012,6 +1168,23 @@
       flex-wrap: wrap;
       gap: 6px 14px;
       font-variant-numeric: tabular-nums;
+    }
+
+    .panel-note .marker-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .marker-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 0;
+      border-top: 1.5px dashed var(--err-dot);
+    }
+
+    .muted-cell {
+      color: var(--ink-muted);
     }
 
     /* Footer */
@@ -1028,6 +1201,21 @@
     }
 
     /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .chart-card:last-child {
+        border-bottom: none;
+      }
+    }
+
     @media (max-width: 980px) {
       .shell {
         grid-template-columns: 1fr;
@@ -1111,10 +1299,10 @@
 
     <div class="topbar-right">
       <span class="status-chip" id="catalogModeBadge">Catalog: Static Local</span>
-      <span class="status-chip" id="healthBadge">
+      <button type="button" class="status-chip" id="healthBadge" title="Click to re-check GET /health">
         <span class="dot dot-warn" id="healthDot" aria-hidden="true"></span>
-        <span id="healthText">API: Pending Wire</span>
-      </span>
+        <span id="healthText">API: Checking...</span>
+      </button>
     </div>
   </header>
 
@@ -1136,7 +1324,7 @@
           </div>
           <div class="file-meta" id="fileMeta" hidden>
             <span class="file-meta-name" id="fileName"></span>
-            <button type="button" class="file-clear-btn" id="clearFileBtn" title="Remove file" aria-label="Remove selected CSV">Clear</button>
+            <button type="button" class="file-clear-btn" id="clearFileBtn" title="Remove workloads" aria-label="Clear loaded workloads">Clear</button>
           </div>
         </div>
 
@@ -1242,7 +1430,7 @@
 
         <div class="empty-state" id="allocationsEmpty">
           <strong>No allocation results yet</strong>
-          Run optimization or load demo data to view instance assignments and cost breakdown.
+          Click <strong>Use Demo Data</strong> or upload a CSV and run optimization to view instance assignments and cost breakdown.
         </div>
 
         <div class="table-wrap" id="allocationsTableWrap" hidden>
@@ -1261,9 +1449,53 @@
           </table>
         </div>
 
-        <div class="allocation-note" id="allocationsFooter" hidden>
+        <div class="panel-note" id="allocationsFooter" hidden>
           <span id="allocationsFooterLeft">Effective costs converted from integer cents to USD for display.</span>
           <span id="allocationsFooterRight"></span>
+        </div>
+      </section>
+
+      <!-- Algorithm Benchmark Comparison & Offline-Safe Charts -->
+      <section class="panel" id="comparisonPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
+            <p class="panel-sub" id="comparisonSummary">Cost, execution runtime, and search effort across A* Search, Greedy Best-First, and Hill Climbing.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="count-tag" id="comparisonCountTag">0 algorithms</span>
+            <span class="count-tag" id="comparisonFeasibleTag" hidden>0 feasible</span>
+          </div>
+        </div>
+
+        <div class="empty-state" id="comparisonEmpty">
+          <strong>No benchmark data yet</strong>
+          Run optimization or load demo data to compare search algorithms side by side.
+        </div>
+
+        <div class="charts-grid" id="comparisonCharts" hidden></div>
+
+        <div class="table-wrap" id="comparisonTableWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Status</th>
+                <th class="num">Total Cost / mo</th>
+                <th class="num">Exec Runtime</th>
+                <th class="num">End-to-End</th>
+                <th class="num">Search Effort</th>
+                <th class="num">Violations</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-note" id="comparisonFooter" hidden>
+          <span id="comparisonFooterLeft">Offline-safe native charts rendered directly from backend benchmark output.</span>
+          <span id="comparisonFooterRight"></span>
         </div>
       </section>
 
@@ -1298,14 +1530,14 @@
         <div class="panel-header">
           <div class="panel-title-group">
             <h2 class="panel-title">Workload Inventory</h2>
-            <p class="panel-sub" id="servicesSummary">Upload a CSV file from the left rail to preview and validate workloads.</p>
+            <p class="panel-sub" id="servicesSummary">Upload a CSV file or load demo data from the left rail to preview workloads.</p>
           </div>
           <span class="count-tag" id="servicesCountTag">0 base · 0 expanded</span>
         </div>
 
         <div class="empty-state" id="servicesEmpty">
           <strong>No workloads loaded</strong>
-          Select a CSV file in the sidebar to inspect services before running optimization.
+          Select a CSV file in the sidebar or click <strong>Use Demo Data</strong> to inspect services.
         </div>
 
         <div class="table-wrap" id="servicesTableWrap" hidden>
@@ -1325,20 +1557,6 @@
             </thead>
             <tbody id="servicesTableBody"></tbody>
           </table>
-        </div>
-      </section>
-
-      <!-- Commit 3 Scaffold: Benchmarks & Charts -->
-      <section class="panel" id="comparisonPanel">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <h2 class="panel-title">Algorithm Benchmark Comparison</h2>
-            <p class="panel-sub" id="comparisonSummary">Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing.</p>
-          </div>
-          <span class="stage-pill" id="comparisonStagePill">Commit 3</span>
-        </div>
-        <div class="scaffold-body" id="comparisonBody">
-          Reserved for live <code>GET /health</code>, <code>GET /demo</code>, and <code>POST /optimize</code> API integration along with algorithm comparison charts and benchmark table.
         </div>
       </section>
 
@@ -1371,10 +1589,19 @@
 
       const state = {
         services: [],
+        source: null, // "csv" | "demo" | null
         result: null,
+        lastRunBudget: null,
         logFilter: "all",
-        busy: false
+        busy: false,
+        healthChecking: false
       };
+
+      // Topbar Health
+      const catalogModeBadge = document.getElementById("catalogModeBadge");
+      const healthBadge = document.getElementById("healthBadge");
+      const healthDot = document.getElementById("healthDot");
+      const healthText = document.getElementById("healthText");
 
       // Controls
       const csvInput = document.getElementById("csvInput");
@@ -1409,6 +1636,18 @@
       const allocationsFooterLeft = document.getElementById("allocationsFooterLeft");
       const allocationsFooterRight = document.getElementById("allocationsFooterRight");
 
+      // Comparison
+      const comparisonSummary = document.getElementById("comparisonSummary");
+      const comparisonCountTag = document.getElementById("comparisonCountTag");
+      const comparisonFeasibleTag = document.getElementById("comparisonFeasibleTag");
+      const comparisonEmpty = document.getElementById("comparisonEmpty");
+      const comparisonCharts = document.getElementById("comparisonCharts");
+      const comparisonTableWrap = document.getElementById("comparisonTableWrap");
+      const comparisonTableBody = document.getElementById("comparisonTableBody");
+      const comparisonFooter = document.getElementById("comparisonFooter");
+      const comparisonFooterLeft = document.getElementById("comparisonFooterLeft");
+      const comparisonFooterRight = document.getElementById("comparisonFooterRight");
+
       // Prolog & Warnings
       const logsCountTag = document.getElementById("logsCountTag");
       const warningsCountTag = document.getElementById("warningsCountTag");
@@ -1423,16 +1662,12 @@
       const servicesTableWrap = document.getElementById("servicesTableWrap");
       const servicesTableBody = document.getElementById("servicesTableBody");
 
-      // Comparison Scaffold
-      const comparisonSummary = document.getElementById("comparisonSummary");
-
       // ---------- Formatting Helpers ----------
 
       function isFiniteNumber(val) {
         return typeof val === "number" && Number.isFinite(val);
       }
 
-      // Integer cents -> USD string (display conversion only)
       function formatCentsAsUsd(cents) {
         if (!isFiniteNumber(cents)) return "N/A";
         const rounded = Math.round(cents);
@@ -1445,7 +1680,6 @@
         return (rounded < 0 ? "-$" : "$") + formatted;
       }
 
-      // Already-USD value -> formatted USD string
       function formatUsd(usd) {
         if (!isFiniteNumber(usd)) return "N/A";
         if (Math.abs(usd) < 0.005) return "$0.00";
@@ -1454,6 +1688,13 @@
           maximumFractionDigits: 2
         });
         return (usd < 0 ? "-$" : "$") + formatted;
+      }
+
+      function formatMs(ms) {
+        if (!isFiniteNumber(ms)) return "N/A";
+        if (ms < 0.1 && ms > 0) return ms.toFixed(3) + " ms";
+        if (ms >= 1000) return ms.toFixed(1) + " ms";
+        return ms.toFixed(2) + " ms";
       }
 
       function normalizeStatus(rawStatus, feasibleFlag) {
@@ -1477,7 +1718,18 @@
         return "dot dot-warn";
       }
 
-      // ---------- UI Helpers ----------
+      function createStatusPill(statusText, tone) {
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + tone;
+        const dot = document.createElement("span");
+        dot.className = dotClassForTone(tone);
+        dot.setAttribute("aria-hidden", "true");
+        pill.appendChild(dot);
+        pill.appendChild(document.createTextNode(statusText));
+        return pill;
+      }
+
+      // ---------- UI & Network Helpers ----------
 
       function showAlert(message, kind) {
         alertBanner.textContent = message;
@@ -1508,8 +1760,106 @@
         }
       }
 
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs);
+        try {
+          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + "s. Check that the backend server is responsive.");
+          }
+          throw new Error("Network error: unable to reach the CloudOptima API server.");
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function extractApiError(response, rawText) {
+        if (rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed.detail) && parsed.detail.length > 0) {
+              return parsed.detail
+                .map(function (item) {
+                  if (!item || typeof item !== "object") return String(item);
+                  const loc = Array.isArray(item.loc)
+                    ? item.loc.filter(function (part) { return part !== "body" && part !== "query"; }).join(".")
+                    : "";
+                  const msg = item.msg || JSON.stringify(item);
+                  return loc ? loc + ": " + msg : msg;
+                })
+                .join(" | ");
+            }
+            if (typeof parsed.detail === "string" && parsed.detail.trim()) {
+              return parsed.detail.trim();
+            }
+            if (typeof parsed.error === "string" && parsed.error.trim()) {
+              return parsed.error.trim();
+            }
+            if (typeof parsed.message === "string" && parsed.message.trim()) {
+              return parsed.message.trim();
+            }
+          } catch (_ignore) {
+            const snippet = rawText.trim().slice(0, 180);
+            if (snippet) return snippet;
+          }
+        }
+        return "Request failed (HTTP " + response.status + (response.statusText ? " " + response.statusText : "") + ").";
+      }
+
+      // ---------- Live Health Check (GET /health) ----------
+
+      async function checkHealth() {
+        if (state.healthChecking) return;
+        state.healthChecking = true;
+        healthDot.className = "dot dot-warn";
+        healthText.textContent = "API: Checking...";
+
+        try {
+          const res = await fetchWithTimeout("/health", { method: "GET" }, 10000);
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          if (isFiniteNumber(data.catalog_rows)) {
+            catalogModeBadge.textContent = "Catalog: Static (" + data.catalog_rows + " SKUs)";
+          } else {
+            catalogModeBadge.textContent = "Catalog: Static Local";
+          }
+
+          const allOk = data.status === "ok" && data.app === true && data.prolog === true && data.catalog === true;
+          if (allOk) {
+            healthDot.className = "dot dot-ok";
+            healthText.textContent = "API: Healthy · Prolog OK";
+          } else {
+            const issues = [];
+            if (data.app === false) issues.push("app");
+            if (data.prolog === false) issues.push("prolog");
+            if (data.catalog === false) issues.push("catalog");
+            healthDot.className = "dot dot-warn";
+            healthText.textContent = issues.length > 0
+              ? "API: Degraded (" + issues.join(", ") + ")"
+              : "API: " + String(data.status || "degraded");
+          }
+        } catch (_err) {
+          healthDot.className = "dot dot-err";
+          healthText.textContent = "API: Offline";
+        } finally {
+          state.healthChecking = false;
+        }
+      }
+
+      // ---------- Reset Helpers ----------
+
       function resetResultPanels() {
         state.result = null;
+        state.lastRunBudget = null;
+        workspaceStateMeta.className = "page-meta";
 
         // KPIs
         kpiCost.textContent = "—";
@@ -1526,9 +1876,11 @@
         kpiStatus.className = "kpi-value is-muted";
         kpiStatusSub.textContent = "No active result";
         kpiStatusSub.className = "kpi-sub";
+        kpiStatusSub.title = "";
 
         kpiAlgo.textContent = "—";
         kpiAlgo.className = "kpi-value is-muted";
+        kpiAlgo.title = "";
         kpiAlgoSub.textContent = "A* · Greedy · Hill Climbing";
         kpiAlgoSub.className = "kpi-sub";
 
@@ -1546,10 +1898,26 @@
         const emptyTitle = document.createElement("strong");
         emptyTitle.textContent = "No allocation results yet";
         allocationsEmpty.appendChild(emptyTitle);
+        allocationsEmpty.appendChild(document.createTextNode("Click "));
+        const demoStrong = document.createElement("strong");
+        demoStrong.textContent = "Use Demo Data";
+        allocationsEmpty.appendChild(demoStrong);
         allocationsEmpty.appendChild(
-          document.createTextNode("Run optimization or load demo data to view instance assignments and cost breakdown.")
+          document.createTextNode(" or upload a CSV and run optimization to view instance assignments and cost breakdown.")
         );
         allocationsEmpty.hidden = false;
+
+        // Comparison
+        comparisonSummary.textContent = "Cost, execution runtime, and search effort across A* Search, Greedy Best-First, and Hill Climbing.";
+        comparisonCountTag.textContent = "0 algorithms";
+        comparisonCountTag.className = "count-tag";
+        comparisonFeasibleTag.hidden = true;
+        comparisonCharts.textContent = "";
+        comparisonCharts.hidden = true;
+        comparisonTableBody.textContent = "";
+        comparisonTableWrap.hidden = true;
+        comparisonFooter.hidden = true;
+        comparisonEmpty.hidden = false;
 
         // Prolog & Warnings
         logsCountTag.textContent = "0 logs";
@@ -1565,16 +1933,15 @@
         prologEmpty.appendChild(
           document.createTextNode("SWI-Prolog tier eligibility logs and advisory warnings will appear here after an optimization run.")
         );
-
-        comparisonSummary.textContent = "Cost, runtime, and nodes explored across A* Search, Greedy Best-First, and Hill Climbing.";
       }
 
       function clearStaleWorkloadAndResults(resetFileInput) {
         state.services = [];
+        state.source = null;
         servicesTableBody.textContent = "";
         servicesTableWrap.hidden = true;
         servicesEmpty.hidden = false;
-        servicesSummary.textContent = "Upload a CSV file from the left rail to preview and validate workloads.";
+        servicesSummary.textContent = "Upload a CSV file or load demo data from the left rail to preview workloads.";
         servicesCountTag.textContent = "0 base · 0 expanded";
         fileMeta.hidden = true;
         fileNameEl.textContent = "";
@@ -1585,7 +1952,7 @@
         resetResultPanels();
       }
 
-      // ---------- KPI, Allocation & Prolog Renderers (Commit 2) ----------
+      // ---------- KPI Renderer ----------
 
       function renderKpis(data) {
         const status = normalizeStatus(data.status, data.feasible);
@@ -1594,7 +1961,6 @@
         const hasUsdTotal = isFiniteNumber(data.total_cost);
         const hasBudget = isFiniteNumber(data.budget_cap);
 
-        // 1. Total Monthly Cost
         if (hasCentsTotal) {
           kpiCost.textContent = formatCentsAsUsd(data.total_monthly_cost);
           kpiCost.className = "kpi-value";
@@ -1628,7 +1994,6 @@
           kpiCostSub.className = "kpi-sub";
         }
 
-        // 2. Estimated Savings (integer cents; negative allowed)
         if (isFiniteNumber(data.estimated_savings)) {
           const sav = data.estimated_savings;
           kpiSavings.textContent = formatCentsAsUsd(sav);
@@ -1659,21 +2024,11 @@
           kpiSavingsSub.className = "kpi-sub";
         }
 
-        // 3. Status & Violations
         kpiStatus.textContent = "";
         kpiStatus.className = "kpi-value";
-        const pill = document.createElement("span");
-        pill.className = "status-pill " + tone;
-        const dot = document.createElement("span");
-        dot.className = dotClassForTone(tone);
-        dot.setAttribute("aria-hidden", "true");
-        pill.appendChild(dot);
-        pill.appendChild(document.createTextNode(status));
-        kpiStatus.appendChild(pill);
+        kpiStatus.appendChild(createStatusPill(status, tone));
 
-        const violLabel = isFiniteNumber(data.violations)
-          ? String(data.violations)
-          : "N/A";
+        const violLabel = isFiniteNumber(data.violations) ? String(data.violations) : "N/A";
         const reason = (typeof data.termination_reason === "string" && data.termination_reason.trim())
           ? data.termination_reason.trim()
           : "";
@@ -1683,7 +2038,6 @@
         kpiStatusSub.className = tone === "is-err" ? "kpi-sub is-err" : "kpi-sub";
         kpiStatusSub.title = kpiStatusSub.textContent;
 
-        // 4. Selected Algorithm
         const rawAlgo = (typeof data.best_algorithm === "string" && data.best_algorithm.trim() && data.best_algorithm.trim() !== "None")
           ? data.best_algorithm.trim()
           : ((typeof data.algorithm === "string" && data.algorithm.trim() && data.algorithm.trim() !== "None")
@@ -1700,12 +2054,14 @@
         kpiAlgoSub.className = "kpi-sub";
       }
 
+      // ---------- Allocation Plan Renderer ----------
+
       function normalizeSharedList(value) {
         if (Array.isArray(value)) {
-          return value.map((v) => String(v ?? "").trim()).filter(Boolean);
+          return value.map(function (v) { return String(v ?? "").trim(); }).filter(Boolean);
         }
         if (typeof value === "string" && value.trim()) {
-          return value.split(",").map((s) => s.trim()).filter(Boolean);
+          return value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
         }
         return [];
       }
@@ -1745,7 +2101,7 @@
               msg.appendChild(document.createTextNode("."));
             }
             msg.appendChild(
-              document.createTextNode(" Increase the monthly budget or inspect the Prolog Rules & Advisory Warnings panel below.")
+              document.createTextNode(" Increase the Monthly Budget Cap in the left sidebar and click Run Optimization, or inspect Prolog eligibility logs and warnings below.")
             );
             allocationsEmpty.appendChild(msg);
           } else {
@@ -1754,9 +2110,7 @@
             const strong = document.createElement("strong");
             strong.textContent = "No allocations returned";
             allocationsEmpty.appendChild(strong);
-            allocationsEmpty.appendChild(
-              document.createTextNode("The backend returned an empty allocations list for this run.")
-            );
+            allocationsEmpty.appendChild(document.createTextNode("The backend returned an empty allocations list for this run."));
           }
           allocationsEmpty.hidden = false;
           return;
@@ -1770,14 +2124,11 @@
         for (const item of allocations) {
           const tr = document.createElement("tr");
 
-          // Service name
           const tdSvc = document.createElement("td");
           tdSvc.className = "svc-name";
-          const svcName = item.service_name || item.service || item.workload || "—";
-          tdSvc.textContent = String(svcName);
+          tdSvc.textContent = String(item.service_name || item.service || item.workload || "—");
           tr.appendChild(tdSvc);
 
-          // Provider / Instance
           const tdInst = document.createElement("td");
           const instWrap = document.createElement("div");
           instWrap.className = "instance-cell";
@@ -1798,7 +2149,6 @@
           tdInst.appendChild(instWrap);
           tr.appendChild(tdInst);
 
-          // Tier
           const tdTier = document.createElement("td");
           const tierVal = String(item.tier || item.pricing_tier || "—");
           const tierTag = document.createElement("span");
@@ -1810,7 +2160,6 @@
           tdTier.appendChild(tierTag);
           tr.appendChild(tdTier);
 
-          // Specs / Region
           const tdSpecs = document.createElement("td");
           const specParts = [];
           const cpu = item.cpu ?? item.vcpu ?? item.vcpus ?? item.instance_cpu;
@@ -1838,7 +2187,6 @@
           }
           tr.appendChild(tdSpecs);
 
-          // Sharing / Replica links
           const tdLinks = document.createElement("td");
           tdLinks.className = "wrap-cell";
           const chipGroup = document.createElement("div");
@@ -1866,14 +2214,13 @@
           }
           if (!replicaOf && sharedList.length === 0) {
             const dash = document.createElement("span");
-            dash.style.color = "var(--ink-muted)";
+            dash.className = "muted-cell";
             dash.textContent = "—";
             chipGroup.appendChild(dash);
           }
           tdLinks.appendChild(chipGroup);
           tr.appendChild(tdLinks);
 
-          // Effective Cost (strictly integer cents -> USD)
           const tdCost = document.createElement("td");
           tdCost.className = "num";
           if (isFiniteNumber(item.effective_cost)) {
@@ -1882,7 +2229,7 @@
           } else {
             allHaveCents = false;
             tdCost.textContent = "N/A";
-            tdCost.style.color = "var(--ink-muted)";
+            tdCost.className = "num muted-cell";
           }
           tr.appendChild(tdCost);
 
@@ -1914,6 +2261,401 @@
         allocationsTableWrap.hidden = false;
       }
 
+      // ---------- Comparison Benchmark Table & Offline-Safe Charts ----------
+
+      function getComparisonCostUsd(row) {
+        if (isFiniteNumber(row.total_monthly_cost)) return row.total_monthly_cost / 100;
+        if (isFiniteNumber(row.total_cost)) return row.total_cost;
+        return null;
+      }
+
+      function getComparisonRuntimeMs(row) {
+        if (isFiniteNumber(row.execution_time_ms)) return row.execution_time_ms;
+        if (isFiniteNumber(row.runtime_ms)) return row.runtime_ms;
+        return null;
+      }
+
+      function getComparisonEffort(row) {
+        const neighbors = isFiniteNumber(row.evaluated_neighbors)
+          ? row.evaluated_neighbors
+          : (isFiniteNumber(row.neighbors_evaluated) ? row.neighbors_evaluated : null);
+
+        if (isFiniteNumber(row.nodes_explored)) {
+          return {
+            value: row.nodes_explored,
+            unit: "nodes",
+            text: row.nodes_explored.toLocaleString("en-US") + " nodes",
+            sub: ""
+          };
+        }
+        if (isFiniteNumber(row.iterations)) {
+          return {
+            value: row.iterations,
+            unit: "iters",
+            text: row.iterations.toLocaleString("en-US") + " iters",
+            sub: neighbors !== null ? neighbors.toLocaleString("en-US") + " eval" : ""
+          };
+        }
+        if (neighbors !== null) {
+          return {
+            value: neighbors,
+            unit: "eval",
+            text: neighbors.toLocaleString("en-US") + " eval",
+            sub: ""
+          };
+        }
+        return null;
+      }
+
+      function buildBarChartCard(config) {
+        const card = document.createElement("div");
+        card.className = "chart-card";
+
+        const head = document.createElement("div");
+        head.className = "chart-head";
+        const title = document.createElement("h3");
+        title.className = "chart-title";
+        title.textContent = config.title;
+        head.appendChild(title);
+
+        const unit = document.createElement("span");
+        unit.className = "chart-unit";
+        unit.textContent = config.unit;
+        head.appendChild(unit);
+        card.appendChild(head);
+
+        const validValues = config.items
+          .map(function (it) { return it.value; })
+          .filter(function (v) { return isFiniteNumber(v) && v >= 0; });
+
+        if (validValues.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "chart-empty";
+          const st = document.createElement("strong");
+          st.textContent = "No numeric data";
+          empty.appendChild(st);
+          empty.appendChild(document.createTextNode(config.emptyText));
+          card.appendChild(empty);
+          return card;
+        }
+
+        const maxData = Math.max.apply(null, validValues);
+        let scaleMax = maxData > 0 ? maxData * 1.15 : 1;
+        let showBudgetLine = false;
+        let budgetOffScale = false;
+
+        if (isFiniteNumber(config.budgetCap) && config.budgetCap > 0) {
+          if (config.budgetCap <= maxData * 2.2) {
+            scaleMax = Math.max(maxData, config.budgetCap) * 1.12;
+            showBudgetLine = true;
+          } else {
+            budgetOffScale = true;
+          }
+        }
+
+        const rowsWrap = document.createElement("div");
+        rowsWrap.className = "chart-rows";
+
+        for (const item of config.items) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "chart-row";
+          if (item.tooltip) rowEl.title = item.tooltip;
+
+          const meta = document.createElement("div");
+          meta.className = "chart-row-meta";
+
+          const lbl = document.createElement("span");
+          lbl.className = item.isWinner ? "chart-row-label is-best" : "chart-row-label";
+          lbl.textContent = item.label;
+          meta.appendChild(lbl);
+
+          const val = document.createElement("span");
+          val.className = isFiniteNumber(item.value) ? "chart-row-val" : "chart-row-val is-null";
+          val.textContent = item.displayText;
+          meta.appendChild(val);
+          rowEl.appendChild(meta);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+
+          const fill = document.createElement("div");
+          if (isFiniteNumber(item.value) && item.value >= 0) {
+            const pct = Math.min(100, (item.value / scaleMax) * 100);
+            fill.style.width = (pct > 0 && pct < 1.5 ? 1.5 : pct).toFixed(2) + "%";
+            if (item.isWinner) fill.className = "bar-fill is-best";
+            else if (item.isFeasible) fill.className = "bar-fill is-other-feasible";
+            else fill.className = "bar-fill";
+          } else {
+            fill.style.width = "0%";
+            fill.className = "bar-fill is-null";
+          }
+          track.appendChild(fill);
+
+          if (showBudgetLine) {
+            const marker = document.createElement("div");
+            marker.className = "budget-marker";
+            marker.style.left = Math.min(100, (config.budgetCap / scaleMax) * 100).toFixed(2) + "%";
+            marker.title = "Budget cap: " + formatUsd(config.budgetCap);
+            track.appendChild(marker);
+          }
+
+          rowEl.appendChild(track);
+          rowsWrap.appendChild(rowEl);
+        }
+
+        card.appendChild(rowsWrap);
+
+        const axis = document.createElement("div");
+        axis.className = "chart-axis";
+        const minLbl = document.createElement("span");
+        minLbl.textContent = "0";
+        const midLbl = document.createElement("span");
+        midLbl.textContent = budgetOffScale ? "Cap " + formatUsd(config.budgetCap) + " (off-scale)" : config.formatTick(scaleMax / 2);
+        const maxLbl = document.createElement("span");
+        maxLbl.textContent = config.formatTick(scaleMax);
+        axis.appendChild(minLbl);
+        axis.appendChild(midLbl);
+        axis.appendChild(maxLbl);
+        card.appendChild(axis);
+
+        return card;
+      }
+
+      function renderComparison(data) {
+        const rows = Array.isArray(data.comparison) ? data.comparison : [];
+        comparisonCharts.textContent = "";
+        comparisonTableBody.textContent = "";
+
+        if (rows.length === 0) {
+          comparisonCharts.hidden = true;
+          comparisonTableWrap.hidden = true;
+          comparisonFooter.hidden = true;
+          comparisonEmpty.hidden = false;
+          comparisonCountTag.textContent = "0 algorithms";
+          comparisonCountTag.className = "count-tag";
+          comparisonFeasibleTag.hidden = true;
+          comparisonSummary.textContent = "No algorithm comparison entries returned for this run.";
+          return;
+        }
+
+        const bestAlgo = (typeof data.best_algorithm === "string" && data.best_algorithm.trim() && data.best_algorithm.trim() !== "None")
+          ? data.best_algorithm.trim().toLowerCase()
+          : null;
+
+        let feasibleCount = 0;
+        let cspMs = isFiniteNumber(data.csp_preprocessing_ms) ? data.csp_preprocessing_ms : null;
+
+        const costItems = [];
+        const runtimeItems = [];
+        const effortItems = [];
+
+        for (const row of rows) {
+          const algoName = String(row.algorithm || "Unknown");
+          const status = normalizeStatus(row.status, row.feasible);
+          const tone = statusTone(status);
+          const isFeasible = row.feasible === true || status === "OPTIMAL" || status === "FEASIBLE";
+          if (isFeasible) feasibleCount++;
+          const isWinner = isFeasible && bestAlgo !== null && algoName.trim().toLowerCase() === bestAlgo;
+
+          if (cspMs === null && isFiniteNumber(row.csp_preprocessing_ms)) {
+            cspMs = row.csp_preprocessing_ms;
+          }
+
+          const costUsd = getComparisonCostUsd(row);
+          const runtimeMs = getComparisonRuntimeMs(row);
+          const endToEndMs = isFiniteNumber(row.end_to_end_ms) ? row.end_to_end_ms : null;
+          const effort = getComparisonEffort(row);
+          const reason = (typeof row.termination_reason === "string" && row.termination_reason.trim())
+            ? row.termination_reason.trim()
+            : "";
+
+          const tooltipParts = [algoName + " (" + status + ")"];
+          if (reason) tooltipParts.push("Reason: " + reason);
+          if (costUsd !== null) tooltipParts.push("Cost: " + formatUsd(costUsd) + "/mo");
+          if (runtimeMs !== null) tooltipParts.push("Exec: " + formatMs(runtimeMs));
+          if (endToEndMs !== null) tooltipParts.push("End-to-End: " + formatMs(endToEndMs));
+          if (effort) tooltipParts.push("Effort: " + effort.text + (effort.sub ? " (" + effort.sub + ")" : ""));
+          const tooltipText = tooltipParts.join(" · ");
+
+          costItems.push({
+            label: algoName,
+            value: costUsd,
+            displayText: costUsd !== null ? formatUsd(costUsd) : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          runtimeItems.push({
+            label: algoName,
+            value: runtimeMs,
+            displayText: runtimeMs !== null ? formatMs(runtimeMs) : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          effortItems.push({
+            label: algoName,
+            value: effort ? effort.value : null,
+            displayText: effort ? effort.text : "N/A",
+            isWinner: isWinner,
+            isFeasible: isFeasible,
+            tooltip: tooltipText
+          });
+
+          // Table row
+          const tr = document.createElement("tr");
+          if (isWinner) tr.className = "is-winner";
+
+          const tdAlgo = document.createElement("td");
+          tdAlgo.className = "svc-name";
+          tdAlgo.textContent = algoName;
+          if (isWinner) {
+            const bestBadge = document.createElement("span");
+            bestBadge.className = "tag tag-best";
+            bestBadge.textContent = "Best";
+            tdAlgo.appendChild(bestBadge);
+          }
+          tr.appendChild(tdAlgo);
+
+          const tdStatus = document.createElement("td");
+          const statusWrap = document.createElement("div");
+          statusWrap.className = "instance-cell";
+          const pillWrap = document.createElement("div");
+          pillWrap.appendChild(createStatusPill(status, tone));
+          statusWrap.appendChild(pillWrap);
+          if (reason) {
+            const reasonSpan = document.createElement("span");
+            reasonSpan.className = "instance-sub tabular";
+            reasonSpan.textContent = reason;
+            statusWrap.appendChild(reasonSpan);
+          }
+          tdStatus.appendChild(statusWrap);
+          tr.appendChild(tdStatus);
+
+          const tdCost = document.createElement("td");
+          tdCost.className = costUsd !== null ? "num" : "num muted-cell";
+          tdCost.textContent = costUsd !== null ? formatUsd(costUsd) : "N/A";
+          tr.appendChild(tdCost);
+
+          const tdRuntime = document.createElement("td");
+          tdRuntime.className = runtimeMs !== null ? "num" : "num muted-cell";
+          tdRuntime.textContent = runtimeMs !== null ? formatMs(runtimeMs) : "N/A";
+          tr.appendChild(tdRuntime);
+
+          const tdE2e = document.createElement("td");
+          tdE2e.className = endToEndMs !== null ? "num" : "num muted-cell";
+          tdE2e.textContent = endToEndMs !== null ? formatMs(endToEndMs) : "N/A";
+          tr.appendChild(tdE2e);
+
+          const tdEffort = document.createElement("td");
+          tdEffort.className = effort ? "num" : "num muted-cell";
+          if (effort) {
+            const effWrap = document.createElement("div");
+            effWrap.className = "instance-cell";
+            const e1 = document.createElement("span");
+            e1.className = "instance-primary";
+            e1.textContent = effort.text;
+            effWrap.appendChild(e1);
+            if (effort.sub) {
+              const e2 = document.createElement("span");
+              e2.className = "instance-sub tabular";
+              e2.textContent = effort.sub;
+              effWrap.appendChild(e2);
+            }
+            tdEffort.appendChild(effWrap);
+          } else {
+            tdEffort.textContent = "N/A";
+          }
+          tr.appendChild(tdEffort);
+
+          const tdViol = document.createElement("td");
+          tdViol.className = isFiniteNumber(row.violations) ? "num" : "num muted-cell";
+          tdViol.textContent = isFiniteNumber(row.violations) ? String(row.violations) : "N/A";
+          tr.appendChild(tdViol);
+
+          const tdSource = document.createElement("td");
+          const srcText = (typeof row.solution_source === "string" && row.solution_source.trim())
+            ? row.solution_source.trim()
+            : "none";
+          const srcTag = document.createElement("span");
+          srcTag.className = "tag";
+          srcTag.textContent = srcText;
+          tdSource.appendChild(srcTag);
+          tr.appendChild(tdSource);
+
+          comparisonTableBody.appendChild(tr);
+        }
+
+        // Build 3 offline-safe native bar charts
+        const hasBudgetCap = isFiniteNumber(data.budget_cap) && data.budget_cap > 0;
+        comparisonCharts.appendChild(
+          buildBarChartCard({
+            title: "Monthly Cost",
+            unit: "USD / mo",
+            items: costItems,
+            budgetCap: hasBudgetCap ? data.budget_cap : null,
+            emptyText: "All algorithms returned null cost (e.g. INFEASIBLE).",
+            formatTick: function (v) { return formatUsd(v); }
+          })
+        );
+        comparisonCharts.appendChild(
+          buildBarChartCard({
+            title: "Execution Runtime",
+            unit: "ms",
+            items: runtimeItems,
+            budgetCap: null,
+            emptyText: "All algorithms returned null runtime (stopped at CSP stage).",
+            formatTick: function (v) { return v.toFixed(1) + " ms"; }
+          })
+        );
+        comparisonCharts.appendChild(
+          buildBarChartCard({
+            title: "Search Effort",
+            unit: "nodes / iters",
+            items: effortItems,
+            budgetCap: null,
+            emptyText: "No nodes explored or iterations recorded.",
+            formatTick: function (v) { return Math.round(v).toLocaleString("en-US"); }
+          })
+        );
+
+        comparisonCountTag.textContent = rows.length + (rows.length === 1 ? " algorithm" : " algorithms");
+        comparisonFeasibleTag.hidden = false;
+        comparisonFeasibleTag.textContent = feasibleCount + " feasible";
+        comparisonFeasibleTag.className = feasibleCount > 0 ? "count-tag is-ok" : "count-tag is-err";
+
+        comparisonSummary.textContent = feasibleCount > 0
+          ? feasibleCount + " of " + rows.length + " algorithms found a feasible allocation. Winner highlighted in orange."
+          : "All " + rows.length + " algorithms reported INFEASIBLE under the current constraints.";
+
+        comparisonFooterLeft.textContent = "";
+        if (hasBudgetCap && costItems.some(function (it) { return isFiniteNumber(it.value); })) {
+          const key = document.createElement("span");
+          key.className = "marker-key";
+          const sw = document.createElement("span");
+          sw.className = "marker-swatch";
+          sw.setAttribute("aria-hidden", "true");
+          key.appendChild(sw);
+          key.appendChild(document.createTextNode("Dashed line = budget cap (" + formatUsd(data.budget_cap) + ") · Orange bar = selected winner"));
+          comparisonFooterLeft.appendChild(key);
+        } else {
+          comparisonFooterLeft.textContent = "Orange highlight indicates the selected winning algorithm when feasible.";
+        }
+
+        comparisonFooterRight.textContent = cspMs !== null
+          ? "CSP preprocessing: " + formatMs(cspMs)
+          : "CSP preprocessing: N/A";
+
+        comparisonEmpty.hidden = true;
+        comparisonCharts.hidden = false;
+        comparisonTableWrap.hidden = false;
+        comparisonFooter.hidden = false;
+      }
+
+      // ---------- Prolog Rules & Warnings Renderer ----------
+
       function appendStructuredText(container, rawText) {
         const text = String(rawText ?? "");
         const colonIdx = text.indexOf(": ");
@@ -1927,6 +2669,15 @@
             container.appendChild(document.createTextNode(text.slice(colonIdx + 2)));
             return;
           }
+        }
+        const tierMatch = text.match(/^([a-zA-Z0-9_.-]+)\s+(has the following eligible tiers:.*)$/);
+        if (tierMatch) {
+          const svcSpan = document.createElement("span");
+          svcSpan.className = "feed-svc";
+          svcSpan.textContent = tierMatch[1];
+          container.appendChild(svcSpan);
+          container.appendChild(document.createTextNode(tierMatch[2]));
+          return;
         }
         container.appendChild(document.createTextNode(text));
       }
@@ -1995,35 +2746,30 @@
         prologFeed.hidden = false;
       }
 
+      // ---------- Master Result Renderer ----------
+
       function renderOptimizationResult(data) {
         if (!data || typeof data !== "object") {
           throw new Error("Optimization payload must be a JSON object.");
         }
         state.result = data;
-
-        if (Array.isArray(data.services) && data.services.length > 0 && state.services.length === 0) {
-          state.services = data.services;
-          renderServicesTable(state.services);
-        }
+        state.lastRunBudget = isFiniteNumber(data.budget_cap) ? data.budget_cap : null;
 
         renderKpis(data);
         renderAllocations(data);
+        renderComparison(data);
         renderPrologFeed(data);
 
         const status = normalizeStatus(data.status, data.feasible);
         const tone = statusTone(status);
+        workspaceStateMeta.className = "page-meta";
         workspaceStateMeta.textContent = "STATE: " + status;
-
-        if (Array.isArray(data.comparison) && data.comparison.length > 0) {
-          comparisonSummary.textContent =
-            data.comparison.length + " algorithms reported — charts and benchmark table will be wired in Commit 3.";
-        }
 
         if (status === "INFEASIBLE" || data.feasible === false) {
           const reason = data.termination_reason || "csp_proven_infeasible";
           const capText = isFiniteNumber(data.budget_cap) ? " under " + formatUsd(data.budget_cap) + " cap" : "";
           showAlert(
-            "Optimization returned INFEASIBLE (" + reason + ")" + capText + ". Inspect Prolog eligibility logs and warnings below.",
+            "Optimization returned INFEASIBLE (" + reason + ")" + capText + ". Raise the budget cap and re-run, or inspect Prolog logs and warnings below.",
             "warn"
           );
         } else if (tone === "is-ok") {
@@ -2037,7 +2783,7 @@
         }
       }
 
-      // ---------- CSV Validation & Rendering ----------
+      // ---------- CSV Validation & Workload Table ----------
 
       function validateBudget(rawValue) {
         const trimmed = String(rawValue ?? "").trim();
@@ -2095,13 +2841,13 @@
             } else if (ch === "\n") {
               row.push(field.trim());
               field = "";
-              if (row.some((c) => c !== "")) rows.push(row);
+              if (row.some(function (c) { return c !== ""; })) rows.push(row);
               row = [];
             } else if (ch === "\r") {
               if (next === "\n") i++;
               row.push(field.trim());
               field = "";
-              if (row.some((c) => c !== "")) rows.push(row);
+              if (row.some(function (c) { return c !== ""; })) rows.push(row);
               row = [];
             } else {
               field += ch;
@@ -2114,7 +2860,7 @@
         }
 
         row.push(field.trim());
-        if (row.some((c) => c !== "")) rows.push(row);
+        if (row.some(function (c) { return c !== ""; })) rows.push(row);
         return rows;
       }
 
@@ -2124,7 +2870,7 @@
           throw new Error("CSV must include a header row and at least one workload row.");
         }
 
-        const headers = rows[0].map((h) => h.toLowerCase());
+        const headers = rows[0].map(function (h) { return h.toLowerCase(); });
         const headerSet = new Set(headers);
         if (headerSet.size !== headers.length) {
           throw new Error("CSV contains duplicate column headers.");
@@ -2136,7 +2882,7 @@
           }
         }
 
-        const idx = Object.fromEntries(headers.map((h, i) => [h, i]));
+        const idx = Object.fromEntries(headers.map(function (h, i) { return [h, i]; }));
         const seenNames = new Set();
         const services = [];
         let expandedCount = 0;
@@ -2224,7 +2970,7 @@
         return { services: services, expandedCount: expandedCount };
       }
 
-      function renderServicesTable(services) {
+      function renderServicesTable(services, sourceLabel) {
         servicesTableBody.textContent = "";
         let expanded = 0;
 
@@ -2283,12 +3029,104 @@
           servicesTableBody.appendChild(tr);
         }
 
-        servicesSummary.textContent = "Validated inventory ready for optimization.";
+        servicesSummary.textContent = sourceLabel || "Validated inventory ready for optimization.";
         servicesCountTag.textContent = services.length + " base · " + expanded + " expanded";
         servicesEmpty.hidden = true;
         servicesTableWrap.hidden = false;
         if (!state.result) {
+          workspaceStateMeta.className = "page-meta";
           workspaceStateMeta.textContent = "STATE: READY · " + services.length + " SERVICES";
+        }
+      }
+
+      // ---------- Live API Actions (GET /demo & POST /optimize) ----------
+
+      async function loadDemoData() {
+        if (state.busy) return;
+        clearAlert();
+
+        let budget;
+        try {
+          const rawBudget = String(budgetInput.value ?? "").trim();
+          budget = rawBudget ? validateBudget(rawBudget) : 500.0;
+          if (!rawBudget) budgetInput.value = "500.00";
+        } catch (err) {
+          showAlert(err.message || "Invalid budget value.", "error");
+          return;
+        }
+
+        setBusy(true, demoBtn);
+        try {
+          const url = "/demo?budget=" + encodeURIComponent(budget.toFixed(2));
+          const res = await fetchWithTimeout(url, { method: "GET" }, 20000);
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          csvInput.value = "";
+          state.source = "demo";
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services;
+            fileNameEl.textContent = "demo (bundled workloads)";
+            fileMeta.hidden = false;
+            renderServicesTable(state.services, "Bundled demo inventory loaded from GET /demo.");
+          }
+
+          renderOptimizationResult(data);
+        } catch (err) {
+          showAlert(err.message || "Failed to load demo data from backend.", "error");
+        } finally {
+          setBusy(false, null);
+        }
+      }
+
+      async function runOptimization() {
+        if (state.busy) return;
+        clearAlert();
+
+        let budget;
+        try {
+          budget = validateBudget(budgetInput.value);
+          if (state.services.length === 0) {
+            throw new Error("Please upload a valid CSV workload file or click Use Demo Data first.");
+          }
+        } catch (err) {
+          showAlert(err.message || "Invalid input.", "error");
+          return;
+        }
+
+        setBusy(true, optimizeBtn);
+        try {
+          const res = await fetchWithTimeout(
+            "/optimize",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                budget: budget,
+                services: state.services
+              })
+            },
+            25000
+          );
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(extractApiError(res, raw));
+          }
+          const data = JSON.parse(raw);
+
+          if (Array.isArray(data.services) && data.services.length > 0 && state.services.length === 0) {
+            state.services = data.services;
+            renderServicesTable(state.services, "Workload inventory returned by POST /optimize.");
+          }
+
+          renderOptimizationResult(data);
+        } catch (err) {
+          showAlert(err.message || "Optimization request failed.", "error");
+        } finally {
+          setBusy(false, null);
         }
       }
 
@@ -2308,9 +3146,10 @@
             const content = String(loadEvent.target.result || "");
             const parsed = parseAndValidateCsv(content);
             state.services = parsed.services;
+            state.source = "csv";
             fileNameEl.textContent = file.name;
             fileMeta.hidden = false;
-            renderServicesTable(state.services);
+            renderServicesTable(state.services, "Validated CSV inventory ready for optimization.");
             showAlert(
               "Validated " +
                 file.name +
@@ -2318,7 +3157,7 @@
                 parsed.services.length +
                 " base services, " +
                 parsed.expandedCount +
-                " expanded variables).",
+                " expanded variables). Click Run Optimization to execute.",
               "info"
             );
           } catch (err) {
@@ -2342,6 +3181,26 @@
         if (state.busy) return;
         clearAlert();
         clearStaleWorkloadAndResults(true);
+      });
+
+      budgetInput.addEventListener("input", function () {
+        if (state.result && isFiniteNumber(state.lastRunBudget)) {
+          const current = Number(String(budgetInput.value ?? "").trim());
+          if (!Number.isFinite(current) || Math.abs(current - state.lastRunBudget) > 0.001) {
+            workspaceStateMeta.className = "page-meta is-stale";
+            workspaceStateMeta.textContent = "BUDGET CHANGED · RE-RUN";
+          } else {
+            workspaceStateMeta.className = "page-meta";
+            workspaceStateMeta.textContent = "STATE: " + normalizeStatus(state.result.status, state.result.feasible);
+          }
+        }
+      });
+
+      budgetInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !state.busy) {
+          event.preventDefault();
+          runOptimization();
+        }
       });
 
       ["dragenter", "dragover"].forEach(function (evtName) {
@@ -2379,55 +3238,31 @@
         });
       });
 
-      demoBtn.addEventListener("click", function () {
-        if (state.busy) return;
-        clearAlert();
-        setBusy(true, demoBtn);
-        setTimeout(function () {
-          setBusy(false, null);
-          showAlert("Result renderers are ready. Live GET /demo wiring will be added in Commit 3.", "warn");
-        }, 200);
-      });
+      healthBadge.addEventListener("click", checkHealth);
+      demoBtn.addEventListener("click", loadDemoData);
+      optimizeBtn.addEventListener("click", runOptimization);
 
-      optimizeBtn.addEventListener("click", function () {
-        if (state.busy) return;
-        clearAlert();
-        try {
-          const budget = validateBudget(budgetInput.value);
-          if (state.services.length === 0) {
-            throw new Error("Please upload a valid CSV workload file first.");
-          }
-          setBusy(true, optimizeBtn);
-          setTimeout(function () {
-            setBusy(false, null);
-            showAlert(
-              "Validated " +
-                state.services.length +
-                " services under " +
-                formatUsd(budget) +
-                " budget cap. Live POST /optimize wiring will be added in Commit 3.",
-              "info"
-            );
-          }, 200);
-        } catch (err) {
-          showAlert(err.message || "Invalid input.", "error");
-        }
-      });
-
-      // Public rendering interface (used by Commit 3 API integration & console tests)
+      // Public API for console verification
       window.CloudOptima = {
+        checkHealth: checkHealth,
+        loadDemo: loadDemoData,
+        runOptimization: runOptimization,
         renderOptimizationResult: renderOptimizationResult,
         resetResultPanels: resetResultPanels,
         formatCentsAsUsd: formatCentsAsUsd,
         formatUsd: formatUsd,
         getState: function () {
           return {
+            source: state.source,
             servicesCount: state.services.length,
             hasResult: Boolean(state.result),
             logFilter: state.logFilter
           };
         }
       };
+
+      // Boot live health check
+      checkHealth();
     })();
   </script>
 </body>
