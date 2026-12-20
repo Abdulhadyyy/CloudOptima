@@ -1,0 +1,8 @@
+service_name,type,required_cpu,required_ram,traffic,uptime,needs_backup,avg_cpu_utilization,idle_hours_per_day
+payments_db,database,4,32,high,critical,true,78,1
+orders_db,database,4,16,high,critical,true,72,2
+user_api,api,2,4,high,standard,false,55,4
+inventory_api,api,2,4,medium,standard,false,48,8
+web_frontend,frontend,2,4,medium,standard,false,40,6
+nightly_etl,etl_batch,4,16,low,flexible,false,20,16
+report_batch,etl_batch,2,8,low,flexible,false,18,17
