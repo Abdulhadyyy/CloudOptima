@@ -1,0 +1,10 @@
+# Install: pip install -r requirements.txt
+# OS prerequisite: install SWI-Prolog separately (https://www.swi-prolog.org/); add its bin/ directory to PATH so pyswip can locate the native library.
+# Run: uvicorn app:app --reload
+fastapi
+uvicorn[standard]
+pandas
+python-multipart
+pyswip
+jinja2
+requests
